@@ -1,11 +1,11 @@
 // Guarda la app en el teléfono para que funcione sin internet.
 // La página se pide siempre primero a internet (así llega la versión nueva); sin conexión se usa la copia guardada.
-const CACHE = 'cierres-v8';
+const CACHE = 'cierres-v9';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(ks => Promise.all(ks.filter(k => k !== CACHE && !k.startsWith('cierres-voz')).map(k => caches.delete(k))))
     .then(() => self.clients.claim())
     // Recarga las pestañas que tenían la versión vieja abierta.
     .then(() => self.clients.matchAll({ type: 'window' }))
