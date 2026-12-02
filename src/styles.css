@@ -216,3 +216,26 @@ a.btn{text-decoration:none;color:inherit}
 .diag li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:.9rem;overflow-wrap:anywhere}
 .bar{width:100%;height:10px;border-radius:99px;background:var(--panel-2);border:1px solid var(--line-2);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold-2,#a8873f),var(--gold));transition:width .3s}
+/* ── Escenario de la pantalla principal: el micrófono dorado es el protagonista ── */
+.stage{display:grid;justify-items:center;text-align:center;gap:12px;padding:18px 0 8px}
+.stage h1{max-width:16ch;margin:0}
+.stage .lead{max-width:34ch;margin:0}
+.orb{position:relative;display:grid;place-items:center;width:136px;height:136px;margin:14px 0 2px;border-radius:50%;border:0;
+  background:radial-gradient(circle at 35% 28%,var(--gold-hi),var(--gold) 52%,var(--gold-2));color:var(--on-gold);
+  box-shadow:0 0 0 10px rgba(214,178,94,.10),0 0 0 22px rgba(214,178,94,.05),0 18px 40px rgba(0,0,0,.55);transition:transform .15s}
+.orb svg{width:52px;height:52px;stroke:var(--on-gold);stroke-width:1.9}
+.orb:active{transform:scale(.96)}
+.orb-l{margin:0;font-weight:700;color:var(--gold-hi)}
+.quick2{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:6px}
+.quick2 .btn{min-height:44px}
+.stage .notice{text-align:left;width:100%}
+.stage .status{margin:0}
+h2.sec{font-family:var(--f-display);font-size:1.25rem;margin:22px 0 10px}
+.foot{margin-top:14px}
+/* Etiquetas en texto normal (sin mayúsculas espaciadas) */
+.eyebrow{font-size:.84rem;font-weight:700;letter-spacing:.01em;text-transform:none}
+.tags i{text-transform:none;letter-spacing:.01em;font-size:.74rem}
+@media (prefers-reduced-motion:reduce){.orb{transition:none}}
+/* Áreas táctiles cómodas (mínimo ~40 px) */
+.say{min-height:40px;padding:8px 6px;margin:-4px 0}
+input[type=range]{height:36px}
