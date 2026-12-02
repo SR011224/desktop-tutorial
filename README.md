@@ -5,11 +5,14 @@ Entrenador de ventas para aprender a cerrar como enseñan **Alex Dey** y **Brian
 ## Qué tiene
 
 **Hablar** (la parte principal)
+- **¿Qué le respondo? Al instante** (sin IA, sin internet): dices o escribes lo que te dijo el cliente y la app responde al momento, en voz alta, con la frase y la técnica de Dey o Tracy. Reconoce más de 15 objeciones y preguntas como «¿cómo pido referidos?».
 - **Coach**: conversa con tu coach de ventas como en una llamada. Pregúntale qué responder ante una objeción, pídele que te enseñe un cierre, que arme contigo tu presentación o que haga un juego de rol.
 - **Tú vendes**: la IA es un cliente (sanguíneo, colérico, flemático, melancólico o sorpresa) que te pone objeciones. Al final te califica y te dice qué frase cambiar.
 - **Tú compras**: la IA es un vendedor experto con el estilo de Alex Dey o de Brian Tracy. Tú pones objeciones y debajo de cada frase ves qué técnica usó, para aprender escuchando.
 - **Cliente entrenado**: funciona sin IA (por ejemplo, en la app de Claude del celular). Reconoce los cierres del curso en lo que dices y reacciona.
 - Todas las sesiones se guardan y se pueden retomar.
+
+**Voz fluida** (Perfil → Voz): una voz neural de hombre (Piper, código abierto) que se descarga una sola vez (unos 93 MB) y después habla en el teléfono sin internet y sin IA.
 
 **Aprender**: 12 módulos que se desbloquean en orden (o todos a la vez desde Perfil). Cada uno tiene:
 - una clase narrada en voz alta, tema por tema;
@@ -17,7 +20,7 @@ Entrenador de ventas para aprender a cerrar como enseñan **Alex Dey** y **Brian
 - una clase por voz con el coach, que explica cada técnica y practica contigo;
 - práctica de respuestas: el cliente te habla y tú respondes.
 
-**Biblioteca**: las 52 técnicas con buscador, los 4 tipos de cliente y las demostraciones.
+**Biblioteca**: las 60 técnicas con buscador, los 4 tipos de cliente y las demostraciones.
 
 **Perfil**: tu estilo de vendedor (opcional), tu producto, el estilo del coach (Dey o Tracy), la IA, las voces, tus sesiones, tus números del día y el respaldo.
 
@@ -67,3 +70,8 @@ Para reconstruir: `node build.mjs`.
 ## Fuentes
 
 Alex Dey: Los doce cierres de venta, La Biblia del Vendedor, Cómo identificar la personalidad del prospecto, El poder de la palabra hablada y los cuadernos del intensivo Cierra Más (Los 4 tipos de cliente, El guion de referidos, La agenda del vendedor millonario). Brian Tracy: Psicología de ventas. Los textos están redactados para esta app a partir de ese material; la app no está afiliada a ninguno de los dos.
+
+## Créditos de la voz fluida
+
+- [Piper](https://github.com/rhasspy/piper) y sus voces ([rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices)): voz «Ald» (es_MX, dominio público) y «Claude» (es_MX, Apache-2.0).
+- [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) (MIT) y el fonetizador [piper-wasm](https://www.npmjs.com/package/@diffusionstudio/piper-wasm) (MIT), descargados de jsDelivr sólo cuando activas la voz fluida.

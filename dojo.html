@@ -1,7 +1,7 @@
 <title>Cierres</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
 /* Cierres · negro y dorado. Una sola apariencia oscura, elegida a propósito (marca del usuario).
    Layout: barra superior, contenido y pestañas abajo (riel lateral en escritorio). Las capas
@@ -219,6 +219,8 @@ a.btn{text-decoration:none;color:inherit}
 .btn.big{min-height:60px;font-size:1.08rem}
 .diag{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
 .diag li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:.9rem;overflow-wrap:anywhere}
+.bar{width:100%;height:10px;border-radius:99px;background:var(--panel-2);border:1px solid var(--line-2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold-2,#a8873f),var(--gold));transition:width .3s}
 
 </style>
 <div class="app" id="app">
@@ -1127,6 +1129,75 @@ D.ESTILOS = {
 };
 })(window.DOJO);
 
+/* ───── Más Tracy y objeciones de todos los días (redactado para esta app a partir de los métodos de Brian Tracy y Alex Dey) ───── */
+(function () {
+  const D = window.DOJO;
+  const add = (mod, ls) => { ls.forEach(l => D.LESSONS.push(l)); const m = D.MODULES.find(x => x.id === mod); if (m) ls.forEach(l => m.ls.push(l.id)); };
+  const setD = (mod, d) => { const m = D.MODULES.find(x => x.id === mod); if (m) m.d = d; };
+  setD('m8', 'Invitación, directivo, punto menor, autorización, el cachorrito, el botón caliente, la retirada, el costo de esperar y otros clientes como usted.');
+  setD('m10', 'Está caro, lo voy a pensar, lo tengo que consultar, tengo gastos, le compro a mi primo, sólo estoy viendo, no lo decido hoy, mándeme información, no me interesa, no tengo tiempo y allá es más barato.');
+  add('m8', [
+    { id: "boton", u: 6, n: "El botón caliente", src: "Brian Tracy · Psicología de ventas", k: "tracy", tags: "boton caliente razon principal motivo por que compra lo que mas le importa",
+      idea: "Tracy enseña que cada cliente compra por una razón principal: su botón caliente. Descúbrelo con preguntas, presenta todo alrededor de esa razón y, al cerrar, repítela. La gente no compra el producto: compra lo que el producto hace por ella.",
+      f: ["Pregunta: «¿Qué es lo más importante para usted en…?»", "Escucha la palabra que repite: ése es su botón caliente.", "Presenta cada beneficio conectado a esa razón.", "Cierra repitiéndola: «Si esto le da…, ¿lo dejamos listo hoy?»."],
+      fr: ["Me dijo que lo más importante para usted es la tranquilidad de su familia. Esto se la da desde hoy. ¿Lo dejamos listo?"],
+      err: "Recitar todas las características. Al cliente sólo le importa la que toca su razón principal.",
+      mc: [["¿Qué es el botón caliente?", ["El descuento más grande", "La razón principal por la que el cliente compraría", "El producto más caro"], 1, "Todo gira alrededor de esa razón."], ["¿Cuándo lo usas en el cierre?", ["Nunca", "Lo repites al pedir la decisión", "Sólo al despedirte"], 1, "Repetirlo conecta la decisión con lo que más le importa."]],
+      resp: [{ cl: "Lo que más me preocupa es que mi familia quede protegida.", m: "Eso es exactamente lo que logra este plan: su familia queda protegida desde el primer día. Si eso es lo más importante para usted, ¿lo dejamos a su nombre o al de su esposa?", c: "Repite el botón caliente del cliente y cierra con doble alternativa." }] },
+    { id: "retirada", u: 6, n: "Cierre de retirada", src: "Brian Tracy", k: "tracy", tags: "retirada presion no le insisto no es para usted alejarse",
+      idea: "Cuando el cliente siente presión, se defiende. Tracy recomienda bajar la presión y, con calma, dar a entender que no necesitas venderle a toda costa: lo que es escaso y no se persigue se valora más. Se usa con honestidad, nunca como amenaza falsa.",
+      f: ["Baja el ritmo y la voz.", "«Quizá esto no es para usted, y está bien.»", "Pregunta qué tendría que pasar para que sí lo fuera.", "Escucha: la respuesta es la verdadera objeción."],
+      fr: ["Tal vez esto no es para usted, y lo entiendo. Dígame, ¿qué tendría que tener para que sí lo fuera?"],
+      err: "Usarlo como amenaza («si no compra hoy se lo pierde») cuando no es verdad. Destruye la confianza.",
+      mc: [["¿Para qué sirve el cierre de retirada?", ["Para presionar más", "Para bajar la presión y descubrir la objeción real", "Para terminar la cita"], 1, "Sin presión, el cliente dice lo que de verdad lo frena."], ["¿Qué nunca debes hacer con él?", ["Hablar con calma", "Inventar una urgencia falsa", "Hacer una pregunta"], 1, "La ética va primero."]],
+      resp: [{ cl: "Siento que me está presionando mucho.", m: "Tiene razón, y le pido una disculpa. Quizá esto no es para usted, y está bien. Sólo dígame, ¿qué tendría que tener para que sí le sirviera?", c: "Reconoce, baja la presión y pregunta por la condición que haría que sí compre." }] },
+    { id: "espera", u: 6, n: "El costo de esperar", src: "Brian Tracy · Alex Dey", k: "tracy", tags: "esperar costo de esperar despues mas adelante el proximo ano luego postergar retrasar",
+      idea: "Posponer también cuesta. Tracy propone calcular con el cliente lo que pierde cada mes que no decide, y Dey lo resume así: si hoy le parece caro, dentro de un año le va a costar más. Haz la cuenta con él, en voz alta y con números sencillos.",
+      f: ["«¿Me permite hacer una cuenta rápida con usted?»", "Calcula lo que pierde o deja de ganar por mes.", "Multiplica por los meses que quiere esperar.", "«¿Vale la pena perder eso por esperar?»."],
+      fr: ["Si cada mes que espera pierde alrededor de cien pesos, en seis meses son seiscientos. ¿Vale la pena perder eso por esperar?"],
+      err: "Exagerar las cifras. Si la cuenta no es real, el cliente lo nota y se cae la venta.",
+      mc: [["¿Qué muestra el costo de esperar?", ["Que el producto es barato", "Lo que el cliente pierde cada mes que pospone", "Que tú tienes prisa"], 1, "Esperar también tiene precio."], ["¿Cómo se hace la cuenta?", ["En voz alta, con números sencillos y reales", "Con cifras exageradas", "Por escrito, después de la cita"], 0, "Simple y verdadero."]],
+      resp: [{ cl: "Mejor lo veo más adelante, el próximo año.", m: "Lo entiendo. ¿Me permite hacer una cuenta rápida? Cada mes que espera deja de ahorrar unos cien pesos; en un año son mil doscientos. ¿Vale la pena perder eso por esperar, o empezamos de una vez?", c: "Calcula con el cliente lo que cuesta posponer y cierra con una pregunta de decisión." }] },
+    { id: "otros", u: 6, n: "Otros clientes como usted", src: "Brian Tracy", k: "tracy", tags: "otros clientes tambien pensaban igual sentia historia testimonio desconfio no estoy seguro",
+      idea: "La gente se siente segura cuando sabe que otros como ella ya tomaron la decisión y les fue bien. Tracy recomienda contar casos reales de clientes parecidos: cómo se sentían, qué dudas tenían y qué encontraron después de comprar.",
+      f: ["«Entiendo cómo se siente.»", "«Otros clientes se sentían igual al principio.»", "«Y lo que encontraron fue que…» (resultado real).", "Cierra con una pregunta de decisión."],
+      fr: ["Entiendo cómo se siente. Muchos de mis clientes se sentían igual, y lo que encontraron fue que en tres meses ya habían recuperado la inversión."],
+      err: "Inventar testimonios. Usa sólo casos reales y verificables.",
+      mc: [["¿Qué da seguridad al cliente en este cierre?", ["Saber que otros como él ya decidieron y les fue bien", "Que le bajes el precio", "Que hables más rápido"], 0, "La prueba social calma la duda."], ["¿Qué casos cuentas?", ["Los que te imaginas", "Sólo casos reales de clientes parecidos", "Los de la competencia"], 1, "La honestidad sostiene la venta."]],
+      resp: [{ cl: "No sé, no estoy seguro de que me vaya a funcionar.", m: "Entiendo cómo se siente. Don Ernesto, un cliente con un negocio como el suyo, pensaba igual; lo que encontró fue que en tres meses ya había recuperado la inversión. ¿Le gustaría empezar como él, con el plan básico?", c: "Sé cómo se siente, otros se sintieron igual, y esto encontraron; luego cierra." }] }
+  ]);
+  add('m10', [
+    { id: "obj-info", u: 7, n: "«Mándeme información»", src: "Brian Tracy · Alex Dey", k: "obj", tags: "mandeme informacion envieme correo whatsapp folleto catalogo mandame info por correo cotizacion por escrito",
+      idea: "«Mándeme información» suele ser una forma amable de despedirte. Tracy aconseja no enviar folletos para que el cliente decida solo, porque nadie se vende a sí mismo con un papel: ofrece llevarla y explicarla en pocos minutos. Dey lo convierte en cita con doble alternativa.",
+      f: ["«Con gusto.»", "«La información sola no explica cómo le sirve a usted.»", "Ofrece explicarla en diez minutos.", "Cita con doble alternativa: «¿Le queda mejor el martes o el jueves?»."],
+      fr: ["Con gusto se la llevo. Son diez minutos y se la explico según lo que usted necesita. ¿Le queda mejor el martes o el jueves?"],
+      err: "Mandar el folleto y esperar. Casi nadie lo lee y la venta se enfría.",
+      mc: [["¿Qué significa muchas veces «mándeme información»?", ["Que ya decidió comprar", "Una forma amable de despedirte", "Que quiere un descuento"], 1, "Conviértela en una cita."], ["¿Cómo respondes?", ["Mando el folleto y espero", "Ofrezco explicarla en pocos minutos y doy dos opciones de día", "Insisto en venderle por teléfono"], 1, "Doble alternativa para la cita."]],
+      resp: [{ cl: "Mejor mándeme la información por WhatsApp y yo la reviso.", m: "Con gusto. Sólo que la información sola no le dice cómo le sirve a usted. Son diez minutos y se la explico según lo que necesita. ¿Le queda mejor el martes o el jueves?", c: "Acepta con amabilidad y convierte el envío en una cita breve con doble alternativa." }] },
+    { id: "obj-nointeresa", u: 7, n: "«No me interesa»", src: "Brian Tracy · Alex Dey", k: "obj", tags: "no me interesa no gracias no lo necesito no quiero no estoy interesado",
+      idea: "Casi siempre «no me interesa» llega antes de que el cliente sepa qué ofreces: es un reflejo, no una decisión. No discutas (dos no y un sí): reconoce y haz una pregunta sobre su necesidad que despierte curiosidad.",
+      f: ["«Lo entiendo, mucha gente me dice eso al principio.»", "Pregunta por un resultado que sí le importa.", "Si contesta, pide permiso para dos minutos.", "Si de verdad no hay necesidad, despídete bien y pide un referido."],
+      fr: ["Lo entiendo, mucha gente me lo dice al principio. Sólo una pregunta: ¿le interesaría pagar menos por lo mismo que ya usa?"],
+      err: "Contestar «pero déjeme explicarle». Suena a que no escuchaste.",
+      mc: [["¿Qué suele ser «no me interesa» al principio?", ["Una decisión final", "Un reflejo antes de saber qué ofreces", "Una grosería"], 1, "Por eso respondes con una pregunta."], ["¿Qué haces después de reconocerlo?", ["Una pregunta sobre un resultado que le importe", "Leerle el folleto completo", "Colgar"], 0, "La pregunta despierta interés."]],
+      resp: [{ cl: "No, gracias, no me interesa.", m: "Lo entiendo, mucha gente me lo dice al principio. Sólo una pregunta: ¿le interesaría pagar menos por lo mismo que ya usa? Si es así, en dos minutos le digo cómo.", c: "Reconoce sin discutir y responde con una pregunta sobre un resultado que le importa." }] },
+    { id: "obj-tiempo", u: 7, n: "«No tengo tiempo»", src: "Alex Dey · Brian Tracy", k: "obj", tags: "no tengo tiempo estoy ocupado ando ocupado ahorita no puedo llameme despues tengo prisa",
+      idea: "Respeta el tiempo del cliente y pide muy poco: Dey propone fijar una cita corta con doble alternativa y Tracy recomienda no vender por teléfono, sólo conseguir la cita. Pide la cita; no expliques todo.",
+      f: ["«Por eso le llamo rápido.»", "Pide poco tiempo y concreto: diez minutos.", "Doble alternativa de horario.", "Confirma y cuelga: no vendas por teléfono."],
+      fr: ["Por eso seré breve. Sólo necesito diez minutos. ¿Le queda mejor mañana a las nueve o el jueves a las cinco?"],
+      err: "Ponerte a explicar todo por teléfono justo cuando te dijo que no tiene tiempo.",
+      mc: [["¿Qué pides cuando no tiene tiempo?", ["Una hora para la presentación", "Una cita corta con dos opciones de horario", "Que te llame él"], 1, "Poco y concreto."], ["¿Qué no haces por teléfono?", ["Pedir la cita", "Vender todo el producto", "Saludar"], 1, "Por teléfono sólo consigues la cita."]],
+      resp: [{ cl: "Ahorita ando muy ocupado, no tengo tiempo.", m: "Por eso seré breve. Sólo necesito diez minutos para mostrarle cómo ahorrar tiempo con esto. ¿Le queda mejor mañana a las nueve o el jueves a las cinco?", c: "Respeta su tiempo, pide poco y cierra la cita con doble alternativa." }] },
+    { id: "obj-barato", u: 7, n: "«Allá me lo dejan más barato»", src: "Brian Tracy · Alex Dey", k: "obj", tags: "competencia mas barato alla me lo dan otro lado me lo dejan en menos otra cotizacion mejor precio descuento",
+      idea: "No ataques a la competencia. Compara lo que incluye cada opción: garantía, servicio, calidad y lo que cuesta un problema después. Tracy recomienda explicar por qué tu precio es el que es; Dey, preguntar qué es más importante para el cliente.",
+      f: ["«Puede ser, y está en su derecho de comparar.»", "Pregunta qué incluye la otra opción.", "Muestra lo que tú incluyes y lo que cuesta un problema después.", "«¿Qué es más importante para usted, el precio o la tranquilidad?»."],
+      fr: ["Puede ser. Sólo compare lo que incluye: garantía, servicio y respaldo. ¿Qué es más importante para usted, pagar menos hoy o no tener problemas después?"],
+      err: "Hablar mal de la competencia o igualar el precio en el acto.",
+      mc: [["¿Qué haces con la competencia?", ["Hablar mal de ella", "Comparar lo que incluye cada opción", "Igualar el precio de inmediato"], 1, "Se compara valor, no sólo precio."], ["¿Con qué pregunta cierras?", ["«¿Qué es más importante para usted?»", "«¿Cuánto le cobraron allá?»", "«¿Por qué no compra allá?»"], 0, "Deja que el cliente elija lo que valora."]],
+      resp: [{ cl: "En otro lado me lo dejan más barato.", m: "Puede ser, y hace bien en comparar. Sólo revise qué incluye: aquí tiene garantía de un año y servicio en su casa. ¿Qué es más importante para usted, pagar menos hoy o no tener problemas después?", c: "No ataca a la competencia: compara lo que incluye y deja elegir al cliente lo que valora." }] }
+  ]);
+})();
+
 </script>
 <script>
 (() => {
@@ -1140,10 +1211,17 @@ const MODS = D.MODULES;
 const DEMO = Object.fromEntries(D.DEMOS.map(d => [d.id, d]));
 const EST = D.ESTILOS;
 const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
-const HAS_SDK = !!(window.AnthropicSDK && window.AnthropicSDK.default);
+/* HAS_SDK = es la app instalable (no claude.ai). El conector de Claude se descarga sólo si pones una clave de Claude. */
+const HAS_SDK = !!(window.CIERRES_APP || (window.AnthropicSDK && window.AnthropicSDK.default));
+let sdkP = null;
+function loadSDK() {
+  if (window.AnthropicSDK && window.AnthropicSDK.default) return Promise.resolve(window.AnthropicSDK.default);
+  if (!sdkP) sdkP = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'anthropic-sdk.js'; sc.onload = () => (window.AnthropicSDK && window.AnthropicSDK.default) ? ok(window.AnthropicSDK.default) : no({ code: 'offline' }); sc.onerror = () => { sdkP = null; no({ code: 'offline' }); }; document.head.appendChild(sc); });
+  return sdkP;
+}
 const APP_URL = 'https://claude.ai/artifact/XZ3gxaQNyCu471ffoSP9MU';
 const INSTALL_URL = 'https://sr011224.github.io/desktop-tutorial/';
-const APP_VERSION = '2026.11.21-d';
+const APP_VERSION = '2026.12.02-e';
 const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const WEBKIT = IOS || /^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
 const lastErrs = [];
@@ -1165,11 +1243,11 @@ const fecha = t => { try { return new Date(t).toLocaleDateString('es', { day: 'n
 
 /* ───────── estado y guardado ───────── */
 const KEY = 'cierres.v2', KKEY = 'cierres.apikey';
-const DEF = () => ({ rev: 0, prod: '', me: '', estilo: 'dey', unlockAll: false, modDone: {}, lesDone: {}, demoSeen: {}, chats: [], nums: {}, voz: { on: true, rate: 1, pick: {}, motor: 'auto' }, pausa: true, manos: true, model: 'claude-opus-5-5', gratis: true, gemTier: 'lite', puterOn: false, cfg: {} });
+const DEF = () => ({ rev: 0, prod: '', me: '', estilo: 'dey', unlockAll: false, modDone: {}, lesDone: {}, demoSeen: {}, chats: [], nums: {}, voz: { on: true, rate: 1, pick: {}, motor: 'auto' }, pausa: true, manos: true, model: 'claude-opus-5-5', gratis: true, gemTier: 'lite', puterOn: false, neu: { on: false, voice: 'ald' }, cfg: {} });
 function load() {
   try {
     const raw = lsGet(KEY);
-    if (raw) { const s = Object.assign(DEF(), JSON.parse(raw)); s.voz = Object.assign(DEF().voz, s.voz || {}); return s; }
+    if (raw) { const s = Object.assign(DEF(), JSON.parse(raw)); s.voz = Object.assign(DEF().voz, s.voz || {}); s.neu = Object.assign(DEF().neu, s.neu || {}); return s; }
     const old = JSON.parse(lsGet('dojo-cierres.v1') || 'null');
     if (old) { const s = DEF(); s.prod = old.prod || ''; s.nums = old.nums || {}; s.me = old.me || ''; return s; }
   } catch (e) {}
@@ -1227,6 +1305,7 @@ const capP = (async () => {
   }
   await checkLocal();
   if (HAS_SDK && S.puterOn) loadPuter().catch(() => {});
+  if (HAS_SDK && S.neu.on) setTimeout(() => neuStart(S.neu.voice, false).then(() => { if (curView === 'perfil' && !stack.length) render(); }, () => {}), 900);
   caps.ready = true;
   if (caps.dict) wireDict();
   refreshStatus();
@@ -1288,7 +1367,7 @@ function say(text, role, ctx, force) {
   if (!text || (!S.voz.on && !force) || !canSpeak()) return;
   const g = spGen;
   if (caps.tts && !ttsOff) spQ.push({ t: String(text).slice(0, 1900), role, ctx, g });
-  else chunks(text, useNatural() ? 320 : 210).forEach(t => spQ.push({ t, role, ctx, g }));
+  else chunks(text, neu.st === 'ready' && S.neu.on ? 180 : useNatural() ? 320 : 210).forEach(t => spQ.push({ t, role, ctx, g }));
   pump();
 }
 async function pump() {
@@ -1299,7 +1378,7 @@ async function pump() {
   const f = spIdle; spIdle = []; f.forEach(x => x());
 }
 const whenQuiet = () => new Promise(r => (spRun || spQ.length) ? spIdle.push(r) : r());
-function hush() { spGen++; spQ = []; lastCancel = Date.now(); try { if (caps.tts) caps.tts.stop().catch(() => {}); if (SYN) SYN.cancel(); if (audioEl) audioEl.pause(); } catch (e) {} const e = curEnd; curEnd = null; if (e) e(); }
+function hush() { spGen++; spQ = []; lastCancel = Date.now(); try { if (caps.tts) caps.tts.stop().catch(() => {}); if (SYN) SYN.cancel(); if (audioEl) audioEl.pause(); if (neuSrc) { neuSrc.onended = null; neuSrc.stop(); neuSrc = null; } } catch (e) {} const e = curEnd; curEnd = null; if (e) e(); }
 /* Motor de voz: la voz del teléfono (incluida, gratis) o la voz natural de Puter si la activaste. */
 let audioEl = null, devFailN = 0, devOK = false, lastCancel = 0, curEnd = null;
 const motor = () => (S.voz && S.voz.motor) || 'auto';
@@ -1316,8 +1395,10 @@ function speakOne(it) {
       caps.tts.speak(it.t, { voice: p.tts, language: 'es', rate: Math.max(0.7, Math.min(1.5, rate * p.rate)) }).then(end, e => { if (e && (e.code === 'not_granted' || e.code === 'unavailable')) ttsOff = true; end(); });
       return;
     }
-    if (useNatural()) natSpeak(it, rate, end, () => devSpeak(it, p, rate, end, end));
-    else devSpeak(it, p, rate, end, end);
+    const dev = () => devSpeak(it, p, rate, end, end);
+    const nat = () => useNatural() ? natSpeak(it, rate, end, dev) : dev();
+    if (useNeural(it)) neuSpeak(it, end, nat);
+    else nat();
   });
 }
 function devSpeak(it, p, rate, end, fail) {
@@ -1355,6 +1436,7 @@ let primedSyn = false, primedAudio = false, silentUrl = '';
 function unlockSound() {
   if (caps.tts) return;
   if (SYN && WEBKIT && !primedSyn) { primedSyn = true; try { if (SYN.paused) SYN.resume(); const u = new SpeechSynthesisUtterance('.'); u.volume = 0; u.lang = 'es-MX'; SYN.speak(u); } catch (e) {} }
+  if (HAS_SDK && S.neu.on) { const c = getCtx(); if (c && c.state !== 'running') c.resume().catch(() => {}); }
   if (HAS_SDK && !primedAudio) { const pl = getPlayer(); if (pl) { try { if (!silentUrl) silentUrl = silentWav(); pl.src = silentUrl; const pr = pl.play(); if (pr && pr.then) pr.then(() => { primedAudio = true; }, () => {}); } catch (e) {} } }
 }
 ['touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlockSound, { capture: true, passive: true }));
@@ -1406,7 +1488,7 @@ function grow(t) { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHe
 let sdkClient = null, sdkKey = '';
 const mergeTurns = turns => { const out = []; for (const t of turns) { const last = out[out.length - 1]; if (last && last.role === t.role) last.content += '\n' + t.content; else out.push({ role: t.role, content: t.content }); } if (!out.length || out[0].role !== 'user') out.unshift({ role: 'user', content: 'Empieza.' }); return out; };
 function mapApiErr(e) {
-  const A = HAS_SDK ? window.AnthropicSDK.default : null;
+  const A = (window.AnthropicSDK && window.AnthropicSDK.default) || null;
   if (e && e.code && !(A && e instanceof A.APIError)) return e;
   if (A) {
     if (e instanceof A.APIUserAbortError) return { code: 'cancelled' };
@@ -1664,6 +1746,164 @@ function natFetch(it) {
   pr.catch(() => natCache.delete(key));
   return pr;
 }
+/* ───────── voz fluida en el teléfono: voz neural Piper (código abierto, MIT) ─────────
+   Se descarga una sola vez y queda guardada: después habla sin internet y sin IA.
+   Todo el trabajo pesado corre en un hilo aparte (Web Worker) para que la app no se trabe. */
+const NEU = {
+  HF: 'https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_MX/',
+  ORT: 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/',
+  PIP: 'https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize',
+  V: { ald: ['ald/medium/es_MX-ald-medium', 'Ald · hombre, México'], claude: ['claude/high/es_MX-claude-high', 'Claude · tono más agudo'] },
+  CACHE: 'cierres-voz-v1', MB: 93
+};
+const neu = { st: 'off', voice: '', rate: 22050, err: '', pct: 0 };
+let neuW = null, neuSeq = 0, neuSrc = null, neuFailN = 0, actx = null, actxOut = null;
+const neuPend = new Map(), neuCache = new Map();
+const NEU_WORKER = `
+let sess = null, cfg = null, wbin = null, dbuf = null, mod = null, cb = null;
+function mk() { return createPiperPhonemize({ wasmBinary: wbin, getPreloadedPackage: () => dbuf, locateFile: u => u, noInitialRun: true,
+  print: d => { const f = cb; cb = null; if (f) { try { f(JSON.parse(d).phoneme_ids); } catch (e) {} } }, printErr: () => {} }); }
+async function phon(text) {
+  for (let i = 0; i < 2; i++) {
+    if (!mod) mod = await mk();
+    const ids = await new Promise(ok => { cb = ok; try { mod.callMain(['-l', cfg.espeak.voice, '--input', JSON.stringify([{ text }]), '--espeak_data', '/espeak-ng-data']); } catch (e) {} setTimeout(() => { if (cb === ok) { cb = null; ok(null); } }, 4000); });
+    if (ids && ids.length) return ids;
+    mod = null;
+  }
+  throw new Error('phonemize');
+}
+self.onmessage = async e => {
+  const m = e.data;
+  try {
+    if (m.type === 'init') {
+      importScripts(m.ortUrl, m.phonUrl);
+      ort.env.wasm.numThreads = 1; ort.env.wasm.wasmPaths = m.wasmPaths;
+      cfg = m.cfg; wbin = m.pbin; dbuf = m.pdata;
+      sess = await ort.InferenceSession.create(m.model, { executionProviders: ['wasm'] });
+      mod = await mk();
+      postMessage({ type: 'ready', rate: cfg.audio.sample_rate });
+    } else if (m.type === 'tts') {
+      const ids = await phon(m.text);
+      const I = cfg.inference;
+      const feeds = { input: new ort.Tensor('int64', BigInt64Array.from(ids.map(BigInt)), [1, ids.length]),
+        input_lengths: new ort.Tensor('int64', BigInt64Array.from([BigInt(ids.length)]), [1]),
+        scales: new ort.Tensor('float32', Float32Array.from([I.noise_scale, I.length_scale * m.len, I.noise_w]), [3]) };
+      if ((cfg.num_speakers || 1) > 1) feeds.sid = new ort.Tensor('int64', BigInt64Array.from([0n]), [1]);
+      const out = await sess.run(feeds);
+      const pcm = new Float32Array(out.output.data);
+      postMessage({ type: 'pcm', id: m.id, pcm }, [pcm.buffer]);
+    }
+  } catch (err) { postMessage({ type: 'err', id: m.id, msg: String(err && err.message || err) }); }
+};`;
+const SIMD_OK = (() => { try { return WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11])); } catch (e) { return false; } })();
+function neuFiles(voice) {
+  const v = NEU.V[voice] || NEU.V.ald;
+  return { ort: NEU.ORT + 'ort.wasm.min.js', wasm: NEU.ORT + (SIMD_OK ? 'ort-wasm-simd.wasm' : 'ort-wasm.wasm'), phon: NEU.PIP + '.js', pbin: NEU.PIP + '.wasm', pdata: NEU.PIP + '.data', model: NEU.HF + v[0] + '.onnx', cfg: NEU.HF + v[0] + '.onnx.json' };
+}
+async function cacheBuf(url, onBytes) {
+  const c = await caches.open(NEU.CACHE);
+  const hit = await c.match(url);
+  if (hit) { const b = await hit.arrayBuffer(); if (onBytes) onBytes(b.byteLength, b.byteLength); return b; }
+  const r = await fetch(url, { mode: 'cors' });
+  if (!r.ok) throw new Error('HTTP ' + r.status + ' · ' + url.split('/').pop());
+  const total = +(r.headers.get('content-length') || 0), rd = r.body && r.body.getReader();
+  let buf;
+  if (rd) {
+    const parts = []; let got = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; if (onBytes) onBytes(got, total || got); }
+    buf = new Uint8Array(got); let o = 0; for (const p of parts) { buf.set(p, o); o += p.length; } buf = buf.buffer;
+  } else buf = await r.arrayBuffer();
+  await c.put(url, new Response(buf.slice(0), { headers: { 'content-type': r.headers.get('content-type') || 'application/octet-stream' } }));
+  return buf;
+}
+async function neuHave(voice) { try { const c = await caches.open(NEU.CACHE), f = neuFiles(voice); for (const u of Object.values(f)) if (!(await c.match(u))) return false; return true; } catch (e) { return false; } }
+function neuProg(pct, txt) {
+  neu.pct = pct;
+  const b = document.getElementById('neuBar'), t = document.getElementById('neuTxt');
+  if (b) b.style.width = Math.round(pct) + '%';
+  if (t) t.textContent = txt || (Math.round(pct) + '%');
+}
+let neuStartP = null;
+function neuStart(voice, download) {
+  if (!HAS_SDK || !window.caches || !window.Worker || !window.WebAssembly) return Promise.reject(new Error('Este navegador no permite la voz fluida.'));
+  if (neuStartP && neu.voice === voice) return neuStartP;
+  neuStop();
+  neu.voice = voice; neu.st = 'loading'; neu.err = '';
+  neuStartP = (async () => {
+    if (!download && !(await neuHave(voice))) throw new Error('not_downloaded');
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+    const f = neuFiles(voice), sizes = { ort: 0.15, wasm: SIMD_OK ? 10.6 : 9.8, phon: 0.12, pbin: 0.64, pdata: 18.1, model: 63.2, cfg: 0.01 };
+    const tot = Object.values(sizes).reduce((a, b) => a + b, 0), got = {};
+    const track = k => (g, t) => { got[k] = sizes[k] * (t ? g / t : 1); neuProg(Object.values(got).reduce((a, b) => a + b, 0) / tot * 96, download ? 'Descargando la voz… ' + Math.round(Object.values(got).reduce((a, b) => a + b, 0)) + ' de ' + NEU.MB + ' MB' : 'Preparando la voz…'); };
+    const B = {};
+    for (const k of ['cfg', 'ort', 'phon', 'pbin', 'wasm', 'pdata', 'model']) B[k] = await cacheBuf(f[k], track(k));
+    const txt = b => new TextDecoder().decode(b);
+    const cfg = JSON.parse(txt(B.cfg));
+    const blobUrl = (b, type) => URL.createObjectURL(new Blob([b], { type }));
+    const wasmUrl = blobUrl(B.wasm, 'application/wasm');
+    neuProg(97, 'Preparando la voz…');
+    const w = new Worker(blobUrl(NEU_WORKER, 'text/javascript'));
+    await new Promise((ok, no) => {
+      const t = setTimeout(() => no(new Error('La voz tardó demasiado en arrancar.')), 60000);
+      w.onmessage = e => {
+        const m = e.data;
+        if (m.type === 'ready') { clearTimeout(t); neu.rate = m.rate; ok(); }
+        else if (m.type === 'pcm' || m.type === 'err') { const p = neuPend.get(m.id); if (p) { neuPend.delete(m.id); m.type === 'pcm' ? p.ok(m.pcm) : p.no(new Error(m.msg)); } }
+        if (m.type === 'err' && m.id == null) { clearTimeout(t); no(new Error(m.msg)); }
+      };
+      w.onerror = e => { clearTimeout(t); no(new Error((e && e.message) || 'worker')); };
+      w.postMessage({ type: 'init', ortUrl: blobUrl(B.ort, 'text/javascript'), phonUrl: blobUrl(B.phon, 'text/javascript'),
+        wasmPaths: { 'ort-wasm-simd.wasm': wasmUrl, 'ort-wasm.wasm': wasmUrl }, cfg, model: B.model, pbin: B.pbin, pdata: B.pdata }, [B.model, B.pbin, B.pdata]);
+    });
+    neuW = w; neu.st = 'ready'; neuFailN = 0; neuProg(100, 'Lista');
+  })();
+  neuStartP.catch(e => { neu.st = 'off'; neu.err = (e && e.message) || 'error'; neuStartP = null; });
+  return neuStartP;
+}
+function neuStop() { if (neuW) { try { neuW.terminate(); } catch (e) {} } neuW = null; neuStartP = null; neu.st = 'off'; neuPend.forEach(p => p.no(new Error('stop'))); neuPend.clear(); neuCache.clear(); }
+function neuSynth(text, len) {
+  if (!neuW) return Promise.reject(new Error('off'));
+  const id = ++neuSeq;
+  return new Promise((ok, no) => { neuPend.set(id, { ok, no }); neuW.postMessage({ type: 'tts', id, text, len }); setTimeout(() => { if (neuPend.has(id)) { neuPend.delete(id); no(new Error('timeout')); } }, 30000); });
+}
+const NEU_LEN_CLI = { sanguineo: 0.9, colerico: 0.92, flematico: 1.08, melancolico: 1.04 };
+function neuLen(it) {
+  const est = (it.ctx && it.ctx.estilo) || S.estilo;
+  const base = it.role === 'cli' ? (NEU_LEN_CLI[it.ctx && it.ctx.tipo] || 1) : est === 'tracy' ? 1.05 : 0.95;
+  return base / Math.max(0.7, Math.min(1.4, S.voz.rate || 1));
+}
+function neuFetch(it) {
+  const len = neuLen(it), key = len.toFixed(2) + '|' + it.t;
+  if (neuCache.has(key)) return neuCache.get(key);
+  const pr = neuSynth(it.t.replace(/[«»"“”]/g, ''), len);
+  neuCache.set(key, pr); if (neuCache.size > 16) neuCache.delete(neuCache.keys().next().value);
+  pr.catch(() => neuCache.delete(key));
+  return pr;
+}
+/* El cliente habla con la voz del teléfono (si tiene voces en español) para distinguirlo del vendedor y del coach. */
+const useNeural = it => HAS_SDK && S.neu.on && neu.st === 'ready' && motor() !== 'tel' && neuFailN < 3 && !(it && it.role === 'cli' && SYN && synthVoices.length);
+function getCtx() {
+  if (!actx) {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+    try { actx = new C(); const comp = actx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3; const g = actx.createGain(); g.gain.value = 1.25; comp.connect(g); g.connect(actx.destination); actxOut = comp; } catch (e) { actx = null; }
+  }
+  return actx;
+}
+async function neuSpeak(it, end, fail) {
+  try {
+    const nx = spQ.find(x => x.g === spGen && useNeural(x)); if (nx) neuFetch(nx).catch(() => {});
+    const pcm = await neuFetch(it);
+    if (it.g !== spGen) return end();
+    const c = getCtx(); if (!c) return fail();
+    if (c.state !== 'running') { try { await c.resume(); } catch (e) {} }
+    const buf = c.createBuffer(1, pcm.length, neu.rate);
+    if (buf.copyToChannel) buf.copyToChannel(pcm, 0); else buf.getChannelData(0).set(pcm);
+    const src = c.createBufferSource(); src.buffer = buf; src.connect(actxOut || c.destination);
+    neuSrc = src;
+    src.onended = () => { if (neuSrc === src) neuSrc = null; neuFailN = 0; setTimeout(end, 90); };
+    src.start();
+  } catch (e) { neuFailN++; fail(); }
+}
 let player = null;
 const getPlayer = () => { if (!player) { try { player = new Audio(); player.preload = 'auto'; player.setAttribute('playsinline', ''); } catch (e) { player = null; } } return player; };
 async function natSpeak(it, rate, end, fail) {
@@ -1713,7 +1953,7 @@ async function aiStream(system, turns, { onText, signal, effort = 'low', tier = 
       throw e || { code: 'upstream_error' };
     }
   }
-  const A = window.AnthropicSDK.default;
+  const A = await loadSDK();
   if (!sdkClient || sdkKey !== apiKey()) { sdkKey = apiKey(); sdkClient = new A({ apiKey: sdkKey, dangerouslyAllowBrowser: true, maxRetries: 2 }); }
   let acc = '';
   try {
@@ -1845,7 +2085,8 @@ const IC = {
   book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h9a4 4 0 0 1 4 4v12H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h10"/></svg>',
   film: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>',
   ear: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-6 0M10 10a2 2 0 0 1 4 0"/></svg>',
-  pen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/></svg>'
+  pen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/></svg>',
+  bolt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>'
 };
 const sayBtn = (t, role, extra = '') => `<button class="say" data-act="say" data-text="${esc(t)}" data-role="${role || 'coach'}"${extra}>${IC.speaker}<span>Escuchar</span></button>`;
 function refreshStatus() {
@@ -1874,6 +2115,7 @@ window.addEventListener('hashchange', () => { if (stack.length) { while (stack.l
 
 /* ───────── vista: Hablar ───────── */
 const MODES = {
+  rapido: { t: '¿Qué le respondo? Al instante', d: 'Dime lo que te dijo el cliente y te respondo al momento con la frase exacta y la técnica de Dey o Tracy. Sin IA y sin internet.', ic: 'bolt', ai: false },
   coach: { t: 'Habla con tu coach', d: 'Pregúntale lo que quieras, pídele que te enseñe un cierre o que arme contigo tu presentación.', ic: 'headset', ai: true },
   cliente: { t: 'Tú vendes, la IA es el cliente', d: 'Un cliente real te pone objeciones según su personalidad. Al final te califica.', ic: 'target', ai: true },
   vendedor: { t: 'Tú compras, la IA te vende', d: 'Escucha a un vendedor experto con el estilo de Dey o de Tracy y ve qué técnica usa en cada frase.', ic: 'store', ai: true },
@@ -1893,7 +2135,7 @@ function chatRow(c, del) {
 function vHablar() {
   return `<div class="wrap">
   <section class="hero"><p class="eyebrow">Sala de práctica</p><h1>Habla con tu IA de ventas</h1><p class="lead muted">Con tu voz o escribiendo, como en una llamada. Practica vendiendo, escucha cómo vende un experto o pregúntale a tu coach.</p>${aiBanner()}
-  ${aiKind() ? `<div class="quick"><button class="btn gold wide big" data-act="quickTalk">${IC.mic} Hablar ahora con mi coach</button><button class="btn wide" data-act="testVoice" data-role="coach">${IC.speaker} Probar la voz</button></div><p class="small muted">La voz viene incluida: es la de tu teléfono, o la voz natural si activas Puter. La primera vez, el teléfono te pide permiso para el micrófono: toca «Permitir». Si no oyes nada, sube el volumen multimedia.</p>` : ''}</section>
+  ${aiKind() ? `<div class="quick"><button class="btn gold wide big" data-act="quickTalk">${IC.mic} Hablar ahora con mi coach</button><div class="row"><button class="btn wide" data-act="setup" data-m="rapido">${IC.bolt} ¿Qué le respondo?</button><button class="btn wide" data-act="testVoice" data-role="coach">${IC.speaker} Probar la voz</button></div></div>${HAS_SDK && !(S.neu.on && neu.st === 'ready') ? '<div class="notice"><b>¿La voz suena robótica?</b> Descarga gratis la voz fluida de hombre: habla natural, sin internet y sin IA. <button class="btn sm gold" data-act="goVoz">Descargar voz fluida</button></div>' : ''}<p class="small muted">La voz viene incluida: es la de tu teléfono, la voz fluida si la descargas, o la voz natural si activas Puter. La primera vez, el teléfono te pide permiso para el micrófono: toca «Permitir». Si no oyes nada, sube el volumen multimedia.</p>` : ''}</section>
   <div class="modes">${Object.entries(MODES).map(([k, m]) => `<button class="mode${m.ai ? '' : ' alt'}" data-act="setup" data-m="${k}"><span class="mi">${IC[m.ic]}</span><span class="mt"><b>${m.t}</b><small>${m.d}</small></span><span class="tags">${m.ai ? '<i>IA</i>' : ''}<i>Voz</i><i>Texto</i></span></button>`).join('')}</div>
   ${S.chats.length ? `<section class="block"><div class="bhead"><h2>Tus sesiones</h2><button class="link" data-act="go" data-v="perfil">Ver todas</button></div><ul class="crows">${S.chats.slice(0, 4).map(c => chatRow(c)).join('')}</ul></section>` : ''}
   </div>`;
@@ -1939,6 +2181,16 @@ function vBiblio() {
 /* ───────── vista: Perfil ───────── */
 let quiz = {}, resetAsk = false, restoreOpen = false, installEvt = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (curView === 'perfil' && !stack.length) render(); });
+function neuCard() {
+  const on = S.neu.on, st = neu.st, v = S.neu.voice;
+  const chips = `<div class="chips">${Object.entries(NEU.V).map(([k, x]) => `<button class="chip" data-act="neuVoice" data-v="${k}" aria-pressed="${v === k}">${esc(x[1])}</button>`).join('')}</div>`;
+  let body;
+  if (st === 'loading') body = `<div class="bar"><i id="neuBar" style="width:${Math.round(neu.pct)}%"></i></div><p class="small" id="neuTxt">${neu.pct ? Math.round(neu.pct) + '%' : 'Empezando…'}</p><p class="small muted">Puedes seguir usando la app mientras se descarga. Mejor con Wi-Fi.</p>`;
+  else if (on && st === 'ready') body = `<p class="status on">Activa: ${esc(NEU.V[neu.voice] ? NEU.V[neu.voice][1] : '')}. Habla sin internet.</p>${chips}<div class="row"><button class="btn sm gold" data-act="neuTest">Probar voz fluida</button><button class="btn sm" data-act="neuOff">Quitar y liberar espacio</button></div>`;
+  else body = `${chips}<button class="btn gold" data-act="neuGet">${on ? 'Volver a cargar la voz fluida' : 'Descargar voz fluida (' + NEU.MB + ' MB)'}</button>${neu.err && neu.err !== 'not_downloaded' ? `<p class="warn small">No se pudo: ${esc(neu.err)}. Revisa tu internet e intenta otra vez.</p>` : ''}`;
+  return `<div class="prov"><h3>Voz fluida en tu teléfono <span class="tags"><i>Gratis</i><i>Sin internet</i><i>Sin IA</i></span></h3>
+    <p class="small muted">Una voz neural de hombre, mucho más natural que la del teléfono. Se descarga una sola vez y queda guardada: después habla sin internet. Es la voz abierta Piper (código libre).</p>${body}</div>`;
+}
 function vPerfil() {
   if (HAS_SDK && !S.puterOn && navigator.onLine !== false) setTimeout(() => loadPuter().catch(() => {}), 0); /* así el botón Activar abre Puter al instante */
   const voices = synthVoices.slice().sort((a, b) => rankV(a) - rankV(b));
@@ -2003,7 +2255,8 @@ function vPerfil() {
     : `<p class="small muted">${IN_CLAUDE ? 'Dentro de claude.ai la IA usa tu propia cuenta de Claude: no necesitas clave. Funciona en el navegador del computador; la app de Claude del celular no se la permite a las páginas.' : 'Esta versión no trae conexión directa a la IA.'} En el celular usa la app instalable, con IA y voz gratis: <a href="${INSTALL_URL}" target="_blank" rel="noopener">${INSTALL_URL.replace('https://', '')}</a></p>${IN_CLAUDE && caps.perm ? '<button class="btn sm" data-act="perms">Revisar permisos</button>' : ''}`}
   </section>
 
-  <section class="block"><h2>Voz</h2>
+  <section class="block" id="voz"><h2>Voz</h2>
+    ${HAS_SDK ? neuCard() : ''}
     <div class="chips"><button class="chip" data-act="tog" data-k="voz.on" aria-pressed="${S.voz.on}">La IA me habla en voz alta</button><button class="chip" data-act="tog" data-k="pausa" aria-pressed="${S.pausa}">Enviar cuando hago una pausa</button>${WebRec && !caps.dict ? `<button class="chip" data-act="tog" data-k="manos" aria-pressed="${S.manos}">Manos libres: escuchar cuando la IA termina</button>` : ''}</div>
     <label class="field"><span class="eyebrow">Velocidad de la voz · ${(S.voz.rate || 1).toFixed(2)}×</span><input type="range" min="0.75" max="1.35" step="0.05" value="${S.voz.rate || 1}" data-change="rate"></label>
     ${HAS_SDK && S.puterOn ? `<div class="field"><span class="eyebrow">Voz</span><div class="chips">${[['auto', 'Voz natural (Puter)'], ['tel', 'Voz del teléfono']].map(([v, t]) => `<button class="chip" data-act="motor" data-v="${v}" aria-pressed="${motor() === v}">${t}</button>`).join('')}</div></div>` : ''}
@@ -2183,10 +2436,11 @@ function parseTags(t) {
   while ((m = TAG_RX.exec(t))) m[1].split(/[;,/]| y /).forEach(n => { const k = norm(n.replace(/[«»"]/g, '').trim()); if (!k || k === 'ninguna') return; const l = LESSONS.find(x => norm(x.n.replace(/[«»]/g, '')) === k) || LESSONS.find(x => { const a = norm(x.n.replace(/[«»]/g, '')); return a.includes(k) || k.includes(a); }); if (l) addU(out, l.id); });
   return out;
 }
-const roleOf = c => c.mode === 'cliente' || c.mode === 'entrenado' ? 'cli' : c.mode === 'vendedor' ? 'vend' : 'coach';
+const roleOf = c => c.mode === 'cliente' || c.mode === 'entrenado' ? 'cli' : c.mode === 'vendedor' || c.mode === 'rapido' ? 'vend' : 'coach';
 const vctx = c => ({ estilo: c.cfg.estilo, tipo: c.cfg.tipo });
-const aiName = c => c.mode === 'coach' || c.mode === 'clase' ? 'Coach' : c.mode === 'vendedor' ? 'Vendedor' : (c.cfg.hide ? 'Tu cliente' : TIPO[c.cfg.tipo].persona);
+const aiName = c => c.mode === 'rapido' ? 'Respuesta' : c.mode === 'coach' || c.mode === 'clase' ? 'Coach' : c.mode === 'vendedor' ? 'Vendedor' : (c.cfg.hide ? 'Tu cliente' : TIPO[c.cfg.tipo].persona);
 function chatTitle(mode, cfg) {
+  if (mode === 'rapido') return '¿Qué le respondo?';
   if (mode === 'coach') return 'Coach · ' + EST[cfg.estilo].n;
   if (mode === 'clase') return 'Clase · ' + MODS[cfg.mi].t;
   if (mode === 'vendedor') return 'Te venden ' + cfg.prod + ' · ' + EST[cfg.estilo].corto;
@@ -2202,12 +2456,12 @@ function msgsHTML(c) {
 }
 OV.chat = () => {
   const c = chat, local = c.mode === 'entrenado';
-  const right = `${(c.mode === 'cliente' || local) ? '<button class="btn sm" data-act="pista">Pista</button>' : ''}${c.mode !== 'coach' && c.mode !== 'clase' ? '<button class="btn sm gold" data-act="evaluar">Terminar</button>' : ''}<button class="iconbtn" data-act="tog" data-k="voz.on" aria-label="${S.voz.on ? 'Silenciar voz' : 'Activar voz'}">${S.voz.on ? IC.speaker : IC.mute}</button>`;
-  const sub = c.mode === 'cliente' || local ? `${ETAPA[c.cfg.etapa][0]} · ${DIF[c.cfg.dif][0]}` : c.mode === 'vendedor' ? 'Tú eres el comprador' : c.mode === 'clase' ? 'Clase por voz' : EST[c.cfg.estilo].n;
+  const right = `${(c.mode === 'cliente' || local) ? '<button class="btn sm" data-act="pista">Pista</button>' : ''}${c.mode !== 'coach' && c.mode !== 'clase' && c.mode !== 'rapido' ? '<button class="btn sm gold" data-act="evaluar">Terminar</button>' : ''}<button class="iconbtn" data-act="tog" data-k="voz.on" aria-label="${S.voz.on ? 'Silenciar voz' : 'Activar voz'}">${S.voz.on ? IC.speaker : IC.mute}</button>`;
+  const sub = c.mode === 'rapido' ? 'Sin IA · funciona sin internet' : c.mode === 'cliente' || local ? `${ETAPA[c.cfg.etapa][0]} · ${DIF[c.cfg.dif][0]}` : c.mode === 'vendedor' ? 'Tú eres el comprador' : c.mode === 'clase' ? 'Clase por voz' : EST[c.cfg.estilo].n;
   return `${head(c.title, sub, right)}
   ${local && c.local ? `<div class="heat"><span class="eyebrow">Interés del cliente</span><div class="bar"><i id="heat" style="width:${c.local.heat}%"></i></div></div>` : ''}
   <div class="sbody" id="msgsBox"><div class="wrap msgs" id="msgsIn">${msgsHTML(c)}</div></div>
-  <footer class="sfoot">${composer('chatIn', c.mode === 'vendedor' ? 'Responde como comprador…' : c.mode === 'coach' || c.mode === 'clase' ? 'Habla o escribe a tu coach…' : 'Háblale a tu cliente…')}</footer>`;
+  <footer class="sfoot">${composer('chatIn', c.mode === 'rapido' ? 'Dime qué te dijo el cliente…' : c.mode === 'vendedor' ? 'Responde como comprador…' : c.mode === 'coach' || c.mode === 'clase' ? 'Habla o escribe a tu coach…' : 'Háblale a tu cliente…')}</footer>`;
 };
 function scrollMsgs() { const b = $('#msgsBox'); if (b) b.scrollTop = b.scrollHeight; }
 function drawChatMsgs() { const el = $('#msgsIn'); if (!el || !chat) return; el.innerHTML = msgsHTML(chat); scrollMsgs(); const h = $('#heat'); if (h && chat.local) h.style.width = chat.local.heat + '%'; }
@@ -2221,7 +2475,7 @@ function startChat(mode, cfg) {
 function openChat(c, fresh) {
   while (stack.length && ['setup', 'eval'].includes(stack[stack.length - 1].type)) stack.pop();
   chat = c; S.chats = [c, ...S.chats.filter(x => x !== c)]; push({ type: 'chat' });
-  if (fresh) { if (c.mode === 'entrenado') localStart(c); else aiTurn(c); }
+  if (fresh) { if (c.mode === 'entrenado') localStart(c); else if (c.mode === 'rapido') quickStart(c); else aiTurn(c); }
 }
 const boundary = t => { let i = -1; const rx = /[.!?…]["»”)]?\s/g; let m; while ((m = rx.exec(t))) i = m.index + m[0].length; return i; };
 async function aiTurn(c) {
@@ -2265,6 +2519,7 @@ function send(id) {
   el.value = ''; grow(el); hush();
   c.msgs.push({ w: 'u', t: txt }); c.at = Date.now(); save(); drawChatMsgs();
   if (c.mode === 'entrenado') return localTurn(c, txt);
+  if (c.mode === 'rapido') return quickTurn(c, txt);
   aiTurn(c);
 }
 
@@ -2372,6 +2627,79 @@ Devuelve SOLO JSON: {"ok": true o false, "bien": "qué hizo bien, 1 frase", "mej
     o.st = 'fb'; drawTop();
     say((o.g.ok ? 'Bien. ' : '') + (o.g.mejora || ''), 'coach', {});
   } catch (e) { if (stack[stack.length - 1] !== o) return; o.st = 'self'; drawTop(); }
+}
+
+/* ───────── ¿Qué le respondo? Respuestas al instante, sin IA ─────────
+   Reconoce lo que dijo el cliente (o lo que preguntas) y responde con la frase y la técnica del curso. */
+const STOP = new Set('que los las del una uno unos unas por para con sin pero como mas muy este esta eso esa ese son fue ser hay les nos ella ellos usted ustedes tengo tiene tienes dice dijo cliente clientes digo respondo responder contesto contestar cuando algo todo nada'.split(' '));
+const QP = [
+  [/\b(caro|costoso|carisimo|precio alto|mucho dinero|muy alto)\b/, 'obj-caro'],
+  [/\b(pensar|pensarlo|pienso|lo medito|le aviso|te aviso|despues le llamo)\b/, 'obj-pensar'],
+  [/\b(consultar|consultarlo|esposa|esposo|marido|mi mujer|socio|pareja|mi jefe|platicarlo)\b/, 'obj-consultar'],
+  [/(no tengo dinero|no me alcanza|muchos gastos|gastos|presupuesto|quincena|no puedo pagar|sin dinero|ando corto)/, 'obj-gastos'],
+  [/\b(primo|cunado|sobrino|conocido|un amigo|familiar|ya tengo proveedor|ya le compro|ya compro)\b/, 'obj-primo'],
+  [/(estoy viendo|solo viendo|nada mas viendo|curiosidad|solo pregunto|solo informacion)/, 'obj-viendo'],
+  [/(no lo voy a decidir hoy|hoy no|otro dia|no decido hoy)/, 'obj-nohoy'],
+  [/(mandame|mandeme|envieme|enviame|manda la informacion|por correo|por whatsapp|folleto|catalogo|cotizacion)/, 'obj-info'],
+  [/(no me interesa|no gracias|no lo necesito|no estoy interesad|no quiero nada)/, 'obj-nointeresa'],
+  [/(no tengo tiempo|ocupad|tengo prisa|llameme despues|llamame despues|marqueme luego)/, 'obj-tiempo'],
+  [/(mas barato|me lo dejan|me lo dan en|competencia|otra cotizacion|en otro lado|en otra tienda|alla me)/, 'obj-barato'],
+  [/(mala experiencia|me quedaron mal|no confio|desconfi|estafa|fraude|me robaron|ya me engan)/, 'zapato'],
+  [/(no estoy seguro|no se si|me da miedo|funcione|y si no sirve)/, 'otros'],
+  [/(presion|presionando|me esta vendiendo|no me presione)/, 'retirada'],
+  [/(mas adelante|proximo ano|en unos meses|todavia no|el otro mes|despues de diciembre)/, 'espera']
+];
+const QX = [
+  [/(cerrar|cierre|cierro|no se decide|indecis|como le pido|pedir la venta)/, ['doble', 'amarre', 'conclusion', 'silencio']],
+  [/(referid|recomend)/, ['ref-nombres', 'ref-cita']],
+  [/(cita|llamada|por telefono|llamarle)/, ['cita-tel', 'obj-tiempo', 'obj-info']],
+  [/(presentacion|presentar|demostracion)/, ['presentacion', 'consultiva', 'sietepasos']],
+  [/(rechazo|miedo a vender|nervios|desanim|me dicen que no)/, ['rechazo', 'autoconcepto']],
+  [/(prospect|clientes nuevos|conseguir clientes|a quien le vendo)/, ['prospectar', 'ref-nombres']],
+  [/(cuando digo el precio|cuando doy el precio|decir el precio)/, ['precio']],
+  [/(objecion|objeciones)/, ['dosno', 'seispasos', 'aisla']],
+  [/(lo que mas le importa|razon principal|por que compra)/, ['boton']]
+];
+const qWords = t => norm(t).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w));
+function quickMatch(txt) {
+  const q = ' ' + norm(txt).replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ') + ' ', words = new Set(qWords(txt)), sc = new Map();
+  const add = (id, v) => { if (LES[id]) sc.set(id, (sc.get(id) || 0) + v); };
+  for (const l of LESSONS) {
+    let v = 0; const tags = ' ' + norm(l.tags || '') + ' ';
+    for (const w of words) { if (tags.includes(' ' + w + ' ')) v += 2; }
+    for (const r of l.resp) if (r.cl) { const cw = new Set(qWords(r.cl)); for (const w of words) if (cw.has(w)) v += 1.5; }
+    if (v) add(l.id, l.k === 'obj' ? v * 1.3 : v);
+  }
+  for (const [rx, id] of QP) if (rx.test(q)) add(id, 12);
+  for (const [rx, ids] of QX) if (rx.test(q)) ids.forEach((id, i) => add(id, 7 - i));
+  return [...sc.entries()].sort((a, b) => b[1] - a[1]).map(([id, v]) => ({ l: LES[id], v }));
+}
+function quickStart(c) {
+  c.qi = {};
+  const t = 'Dime qué te dijo el cliente, tal cual, y te doy la respuesta al momento. Por ejemplo: «está muy caro», «lo voy a pensar» o «mándeme información». También puedes preguntarme cómo cerrar.';
+  c.msgs.push({ w: 'a', t }); save(); if (chat === c) drawChatMsgs();
+  say(t, 'coach', { estilo: c.cfg.estilo }); handsFree(c);
+}
+function quickTurn(c, txt) {
+  c.qi = c.qi || {};
+  const hits = quickMatch(txt);
+  let ans, note, tec;
+  if (!hits.length || hits[0].v < 2) {
+    ans = 'Comprendo. Dígame, ¿qué es lo que más le preocupa?';
+    note = 'No reconocí esa frase, así que usa la regla de Dey de «dos no y un sí»: no discutas, no contradigas sus emociones y haz una pregunta para que el cliente diga su verdadera objeción. Prueba diciéndome otra frase del cliente, por ejemplo «está muy caro».';
+    tec = ['dosno', 'seispasos'];
+  } else {
+    const top = hits[0].l, opts = [...top.resp.filter(r => r.m).map(r => ({ m: r.m, c: r.c })), ...top.fr.map(f => ({ m: f.replace(/^«|»$/g, ''), c: '' }))];
+    const i = (c.qi[top.id] || 0) % opts.length; c.qi[top.id] = i + 1;
+    const o = opts[i], alt = hits.find(h => h.l.id !== top.id && h.v >= 2 && h.l.fr && h.l.fr.length);
+    ans = o.m;
+    note = `${top.n.replace(/[«»]/g, '')} · ${top.src}. ${o.c || top.idea.split('. ')[0] + '.'}${alt ? ` Si insiste, prueba «${alt.l.n.replace(/[«»]/g, '')}»: «${alt.l.fr[0].replace(/^«|»$/g, '')}»` : ''}${opts.length > 1 ? ' Repite la frase del cliente para escuchar otra respuesta.' : ''}`;
+    tec = [top.id, ...hits.slice(1, 3).filter(h => h.v >= 2).map(h => h.l.id)];
+  }
+  c.msgs.push({ w: 'a', t: ans, tec }); c.msgs.push({ w: 's', t: note }); c.at = Date.now(); save();
+  if (chat === c) drawChatMsgs();
+  say(ans, 'vend', { estilo: c.cfg.estilo });
+  handsFree(c);
 }
 
 /* ───────── cliente entrenado (sin IA) ───────── */
@@ -2536,8 +2864,9 @@ const ACT = {
   back: () => pop(),
   closeAll: () => { while (stack.length) leave(stack.pop()); drawTop(); render(); },
   say: b => { hush(); let ctx = {}; try { ctx = JSON.parse(b.dataset.ctx || '{}'); } catch (e) {} if (!canSpeak()) return toast('Aquí la página no puede hablar en voz alta.'); say(b.dataset.text, b.dataset.role, ctx, true); },
-  setup: b => { const m = b.dataset.m; while (stack.length && ['setup', 'eval'].includes(stack[stack.length - 1].type)) stack.pop(); push({ type: 'setup', m, cfg: defCfg(m) }); },
+  setup: b => { const m = b.dataset.m; if (m === 'rapido') { while (stack.length) leave(stack.pop()); drawTop(); return startChat('rapido', { estilo: S.estilo, prod: S.prod }); } while (stack.length && ['setup', 'eval'].includes(stack[stack.length - 1].type)) stack.pop(); push({ type: 'setup', m, cfg: defCfg(m) }); },
   cfg: b => { const o = stack[stack.length - 1]; syncSetup(o); o.cfg[b.dataset.k] = b.dataset.v; drawTop(true); },
+  goVoz: () => { while (stack.length) leave(stack.pop()); drawTop(); go('perfil'); setTimeout(() => { const k = $('#voz'); if (k) k.scrollIntoView(); }, 50); },
   goKey: () => { while (stack.length) leave(stack.pop()); drawTop(); go('perfil'); setTimeout(() => { const k = $('#ia'); if (k) k.scrollIntoView(); }, 50); },
   startChat: () => {
     const o = stack[stack.length - 1]; syncSetup(o); const cfg = Object.assign({}, o.cfg);
@@ -2619,7 +2948,8 @@ Devuelve SOLO JSON: {"t": "título corto", "ctx": "situación en 1 frase", "line
     try { const t = await aiStream('Responde en español con una frase corta.', [{ role: 'user', content: 'Di que la IA funciona y que estás lista para practicar ventas.' }], { maxTokens: 300 }); rows.pop(); put('IA · ' + aiStatus().t, '«' + cleanAI(t).slice(0, 80) + '» (' + ((Date.now() - t0) / 1000).toFixed(1) + ' s)', true); }
     catch (e) { rows.pop(); put('IA', errMsg(e.code, e.message), false); }
     put('Voces del teléfono en español', SYN ? (synthVoices.length ? synthVoices.length + ' · ' + synthVoices.slice(0, 2).map(v => v.name).join(', ') : 'ninguna') : 'no disponibles', SYN ? synthVoices.length > 0 : undefined);
-    put('Voz que se usa', (caps.tts && !ttsOff) ? 'voces de Claude' : useNatural() ? 'voz natural (Puter)' : 'voz del teléfono');
+    put('Voz que se usa', (caps.tts && !ttsOff) ? 'voces de Claude' : useNeural() ? 'voz fluida (en el teléfono)' : useNatural() ? 'voz natural (Puter)' : 'voz del teléfono');
+    if (HAS_SDK) put('Voz fluida', S.neu.on ? (neu.st === 'ready' ? 'lista, sin internet' : neu.st === 'loading' ? 'cargando…' : 'no cargó' + (neu.err ? ': ' + neu.err : '')) : 'no descargada (Perfil → Voz)', S.neu.on ? neu.st === 'ready' : undefined);
     put('IA del computador (Chrome)', localAvail === 'available' ? 'lista' : localAvail === 'downloadable' || localAvail === 'downloading' ? 'disponible para descargar en Perfil → IA' : 'no disponible en este navegador o equipo', localAvail === 'available' ? true : undefined);
     put('Micrófono', canMic() ? 'disponible' : 'este navegador no permite dictar: usa Chrome', canMic());
     try { if (navigator.permissions) { const st = await navigator.permissions.query({ name: 'microphone' }); put('Permiso del micrófono', st.state === 'granted' ? 'permitido' : st.state === 'denied' ? 'bloqueado: actívalo en el candado de la barra de direcciones' : 'se pedirá cuando hables', st.state !== 'denied'); } } catch (e) {}
@@ -2643,6 +2973,19 @@ Devuelve SOLO JSON: {"t": "título corto", "ctx": "situación en 1 frase", "line
     try { toast('Preparando la IA del computador…'); const ss = await LanguageModel.create({ ...LM_OPTS, monitor: lmMonitor }); ss.destroy(); localAvail = 'available'; toast('La IA del computador está lista.'); refreshStatus(); render(); }
     catch (e) { toast('No se pudo preparar la IA del computador' + (e && e.message ? ': ' + e.message : '.')); }
   },
+  neuGet: async () => {
+    S.neu.on = true; save(); neu.err = ''; neu.pct = 0;
+    const pr = neuStart(S.neu.voice, true); render(); const k = $('#voz'); if (k) k.scrollIntoView();
+    try { await pr; toast('Voz fluida lista.'); if (curView === 'perfil' && !stack.length) render(); hush(); say('Hola, campeón. Esta es tu voz fluida. Vamos a cerrar más ventas.', 'coach', {}, true); }
+    catch (e) { if (curView === 'perfil' && !stack.length) render(); toast('No se pudo descargar la voz fluida. Revisa tu internet.'); }
+  },
+  neuVoice: async b => {
+    const v = b.dataset.v; if (v === S.neu.voice && (neu.st === 'ready' || !S.neu.on)) { S.neu.voice = v; save(); return render(); }
+    S.neu.voice = v; save();
+    if (S.neu.on) { const have = await neuHave(v); if (!have) toast('Esa voz se descarga aparte (unos 63 MB).'); ACT.neuGet(); } else render();
+  },
+  neuTest: () => { hush(); neuFailN = 0; say('¿Le gusta el producto? Entonces, ¿lo dejamos a nombre suyo o al de la empresa?', 'vend', {}, true); },
+  neuOff: async () => { neuStop(); S.neu.on = false; save(); try { await caches.delete(NEU.CACHE); } catch (e) {} toast('Voz fluida quitada.'); render(); },
   quickTalk: () => { S.voz.on = true; save(); startChat('coach', defCfg('coach')); },
   testAI: async b => { toast('Probando la conexión…'); try { const t = await aiStream('Responde en español con una frase corta.', [{ role: 'user', content: 'Saluda y di que estás listo para practicar ventas.' }], { maxTokens: 300, kind: (b && b.dataset && b.dataset.p) || undefined }); toast('Funciona: «' + cleanAI(t).slice(0, 70) + '»'); } catch (e) { toast(errMsg(e.code, e.message)); } },
   perms: async () => { try { await caps.perm.manage(); } catch (e) { toast('Abre el menú de Permisos de esta página y permite que use Claude.'); } aiOff = false; refreshStatus(); },

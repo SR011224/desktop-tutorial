@@ -9,10 +9,17 @@ const MODS = D.MODULES;
 const DEMO = Object.fromEntries(D.DEMOS.map(d => [d.id, d]));
 const EST = D.ESTILOS;
 const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
-const HAS_SDK = !!(window.AnthropicSDK && window.AnthropicSDK.default);
+/* HAS_SDK = es la app instalable (no claude.ai). El conector de Claude se descarga sólo si pones una clave de Claude. */
+const HAS_SDK = !!(window.CIERRES_APP || (window.AnthropicSDK && window.AnthropicSDK.default));
+let sdkP = null;
+function loadSDK() {
+  if (window.AnthropicSDK && window.AnthropicSDK.default) return Promise.resolve(window.AnthropicSDK.default);
+  if (!sdkP) sdkP = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'anthropic-sdk.js'; sc.onload = () => (window.AnthropicSDK && window.AnthropicSDK.default) ? ok(window.AnthropicSDK.default) : no({ code: 'offline' }); sc.onerror = () => { sdkP = null; no({ code: 'offline' }); }; document.head.appendChild(sc); });
+  return sdkP;
+}
 const APP_URL = 'https://claude.ai/artifact/XZ3gxaQNyCu471ffoSP9MU';
 const INSTALL_URL = 'https://sr011224.github.io/desktop-tutorial/';
-const APP_VERSION = '2026.11.21-d';
+const APP_VERSION = '2026.12.02-e';
 const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const WEBKIT = IOS || /^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
 const lastErrs = [];
@@ -34,11 +41,11 @@ const fecha = t => { try { return new Date(t).toLocaleDateString('es', { day: 'n
 
 /* ───────── estado y guardado ───────── */
 const KEY = 'cierres.v2', KKEY = 'cierres.apikey';
-const DEF = () => ({ rev: 0, prod: '', me: '', estilo: 'dey', unlockAll: false, modDone: {}, lesDone: {}, demoSeen: {}, chats: [], nums: {}, voz: { on: true, rate: 1, pick: {}, motor: 'auto' }, pausa: true, manos: true, model: 'claude-opus-5-5', gratis: true, gemTier: 'lite', puterOn: false, cfg: {} });
+const DEF = () => ({ rev: 0, prod: '', me: '', estilo: 'dey', unlockAll: false, modDone: {}, lesDone: {}, demoSeen: {}, chats: [], nums: {}, voz: { on: true, rate: 1, pick: {}, motor: 'auto' }, pausa: true, manos: true, model: 'claude-opus-5-5', gratis: true, gemTier: 'lite', puterOn: false, neu: { on: false, voice: 'ald' }, cfg: {} });
 function load() {
   try {
     const raw = lsGet(KEY);
-    if (raw) { const s = Object.assign(DEF(), JSON.parse(raw)); s.voz = Object.assign(DEF().voz, s.voz || {}); return s; }
+    if (raw) { const s = Object.assign(DEF(), JSON.parse(raw)); s.voz = Object.assign(DEF().voz, s.voz || {}); s.neu = Object.assign(DEF().neu, s.neu || {}); return s; }
     const old = JSON.parse(lsGet('dojo-cierres.v1') || 'null');
     if (old) { const s = DEF(); s.prod = old.prod || ''; s.nums = old.nums || {}; s.me = old.me || ''; return s; }
   } catch (e) {}
@@ -96,6 +103,7 @@ const capP = (async () => {
   }
   await checkLocal();
   if (HAS_SDK && S.puterOn) loadPuter().catch(() => {});
+  if (HAS_SDK && S.neu.on) setTimeout(() => neuStart(S.neu.voice, false).then(() => { if (curView === 'perfil' && !stack.length) render(); }, () => {}), 900);
   caps.ready = true;
   if (caps.dict) wireDict();
   refreshStatus();
@@ -157,7 +165,7 @@ function say(text, role, ctx, force) {
   if (!text || (!S.voz.on && !force) || !canSpeak()) return;
   const g = spGen;
   if (caps.tts && !ttsOff) spQ.push({ t: String(text).slice(0, 1900), role, ctx, g });
-  else chunks(text, useNatural() ? 320 : 210).forEach(t => spQ.push({ t, role, ctx, g }));
+  else chunks(text, neu.st === 'ready' && S.neu.on ? 180 : useNatural() ? 320 : 210).forEach(t => spQ.push({ t, role, ctx, g }));
   pump();
 }
 async function pump() {
@@ -168,7 +176,7 @@ async function pump() {
   const f = spIdle; spIdle = []; f.forEach(x => x());
 }
 const whenQuiet = () => new Promise(r => (spRun || spQ.length) ? spIdle.push(r) : r());
-function hush() { spGen++; spQ = []; lastCancel = Date.now(); try { if (caps.tts) caps.tts.stop().catch(() => {}); if (SYN) SYN.cancel(); if (audioEl) audioEl.pause(); } catch (e) {} const e = curEnd; curEnd = null; if (e) e(); }
+function hush() { spGen++; spQ = []; lastCancel = Date.now(); try { if (caps.tts) caps.tts.stop().catch(() => {}); if (SYN) SYN.cancel(); if (audioEl) audioEl.pause(); if (neuSrc) { neuSrc.onended = null; neuSrc.stop(); neuSrc = null; } } catch (e) {} const e = curEnd; curEnd = null; if (e) e(); }
 /* Motor de voz: la voz del teléfono (incluida, gratis) o la voz natural de Puter si la activaste. */
 let audioEl = null, devFailN = 0, devOK = false, lastCancel = 0, curEnd = null;
 const motor = () => (S.voz && S.voz.motor) || 'auto';
@@ -185,8 +193,10 @@ function speakOne(it) {
       caps.tts.speak(it.t, { voice: p.tts, language: 'es', rate: Math.max(0.7, Math.min(1.5, rate * p.rate)) }).then(end, e => { if (e && (e.code === 'not_granted' || e.code === 'unavailable')) ttsOff = true; end(); });
       return;
     }
-    if (useNatural()) natSpeak(it, rate, end, () => devSpeak(it, p, rate, end, end));
-    else devSpeak(it, p, rate, end, end);
+    const dev = () => devSpeak(it, p, rate, end, end);
+    const nat = () => useNatural() ? natSpeak(it, rate, end, dev) : dev();
+    if (useNeural(it)) neuSpeak(it, end, nat);
+    else nat();
   });
 }
 function devSpeak(it, p, rate, end, fail) {
@@ -224,6 +234,7 @@ let primedSyn = false, primedAudio = false, silentUrl = '';
 function unlockSound() {
   if (caps.tts) return;
   if (SYN && WEBKIT && !primedSyn) { primedSyn = true; try { if (SYN.paused) SYN.resume(); const u = new SpeechSynthesisUtterance('.'); u.volume = 0; u.lang = 'es-MX'; SYN.speak(u); } catch (e) {} }
+  if (HAS_SDK && S.neu.on) { const c = getCtx(); if (c && c.state !== 'running') c.resume().catch(() => {}); }
   if (HAS_SDK && !primedAudio) { const pl = getPlayer(); if (pl) { try { if (!silentUrl) silentUrl = silentWav(); pl.src = silentUrl; const pr = pl.play(); if (pr && pr.then) pr.then(() => { primedAudio = true; }, () => {}); } catch (e) {} } }
 }
 ['touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlockSound, { capture: true, passive: true }));
@@ -275,7 +286,7 @@ function grow(t) { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHe
 let sdkClient = null, sdkKey = '';
 const mergeTurns = turns => { const out = []; for (const t of turns) { const last = out[out.length - 1]; if (last && last.role === t.role) last.content += '\n' + t.content; else out.push({ role: t.role, content: t.content }); } if (!out.length || out[0].role !== 'user') out.unshift({ role: 'user', content: 'Empieza.' }); return out; };
 function mapApiErr(e) {
-  const A = HAS_SDK ? window.AnthropicSDK.default : null;
+  const A = (window.AnthropicSDK && window.AnthropicSDK.default) || null;
   if (e && e.code && !(A && e instanceof A.APIError)) return e;
   if (A) {
     if (e instanceof A.APIUserAbortError) return { code: 'cancelled' };
@@ -533,6 +544,164 @@ function natFetch(it) {
   pr.catch(() => natCache.delete(key));
   return pr;
 }
+/* ───────── voz fluida en el teléfono: voz neural Piper (código abierto, MIT) ─────────
+   Se descarga una sola vez y queda guardada: después habla sin internet y sin IA.
+   Todo el trabajo pesado corre en un hilo aparte (Web Worker) para que la app no se trabe. */
+const NEU = {
+  HF: 'https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_MX/',
+  ORT: 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/',
+  PIP: 'https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize',
+  V: { ald: ['ald/medium/es_MX-ald-medium', 'Ald · hombre, México'], claude: ['claude/high/es_MX-claude-high', 'Claude · tono más agudo'] },
+  CACHE: 'cierres-voz-v1', MB: 93
+};
+const neu = { st: 'off', voice: '', rate: 22050, err: '', pct: 0 };
+let neuW = null, neuSeq = 0, neuSrc = null, neuFailN = 0, actx = null, actxOut = null;
+const neuPend = new Map(), neuCache = new Map();
+const NEU_WORKER = `
+let sess = null, cfg = null, wbin = null, dbuf = null, mod = null, cb = null;
+function mk() { return createPiperPhonemize({ wasmBinary: wbin, getPreloadedPackage: () => dbuf, locateFile: u => u, noInitialRun: true,
+  print: d => { const f = cb; cb = null; if (f) { try { f(JSON.parse(d).phoneme_ids); } catch (e) {} } }, printErr: () => {} }); }
+async function phon(text) {
+  for (let i = 0; i < 2; i++) {
+    if (!mod) mod = await mk();
+    const ids = await new Promise(ok => { cb = ok; try { mod.callMain(['-l', cfg.espeak.voice, '--input', JSON.stringify([{ text }]), '--espeak_data', '/espeak-ng-data']); } catch (e) {} setTimeout(() => { if (cb === ok) { cb = null; ok(null); } }, 4000); });
+    if (ids && ids.length) return ids;
+    mod = null;
+  }
+  throw new Error('phonemize');
+}
+self.onmessage = async e => {
+  const m = e.data;
+  try {
+    if (m.type === 'init') {
+      importScripts(m.ortUrl, m.phonUrl);
+      ort.env.wasm.numThreads = 1; ort.env.wasm.wasmPaths = m.wasmPaths;
+      cfg = m.cfg; wbin = m.pbin; dbuf = m.pdata;
+      sess = await ort.InferenceSession.create(m.model, { executionProviders: ['wasm'] });
+      mod = await mk();
+      postMessage({ type: 'ready', rate: cfg.audio.sample_rate });
+    } else if (m.type === 'tts') {
+      const ids = await phon(m.text);
+      const I = cfg.inference;
+      const feeds = { input: new ort.Tensor('int64', BigInt64Array.from(ids.map(BigInt)), [1, ids.length]),
+        input_lengths: new ort.Tensor('int64', BigInt64Array.from([BigInt(ids.length)]), [1]),
+        scales: new ort.Tensor('float32', Float32Array.from([I.noise_scale, I.length_scale * m.len, I.noise_w]), [3]) };
+      if ((cfg.num_speakers || 1) > 1) feeds.sid = new ort.Tensor('int64', BigInt64Array.from([0n]), [1]);
+      const out = await sess.run(feeds);
+      const pcm = new Float32Array(out.output.data);
+      postMessage({ type: 'pcm', id: m.id, pcm }, [pcm.buffer]);
+    }
+  } catch (err) { postMessage({ type: 'err', id: m.id, msg: String(err && err.message || err) }); }
+};`;
+const SIMD_OK = (() => { try { return WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11])); } catch (e) { return false; } })();
+function neuFiles(voice) {
+  const v = NEU.V[voice] || NEU.V.ald;
+  return { ort: NEU.ORT + 'ort.wasm.min.js', wasm: NEU.ORT + (SIMD_OK ? 'ort-wasm-simd.wasm' : 'ort-wasm.wasm'), phon: NEU.PIP + '.js', pbin: NEU.PIP + '.wasm', pdata: NEU.PIP + '.data', model: NEU.HF + v[0] + '.onnx', cfg: NEU.HF + v[0] + '.onnx.json' };
+}
+async function cacheBuf(url, onBytes) {
+  const c = await caches.open(NEU.CACHE);
+  const hit = await c.match(url);
+  if (hit) { const b = await hit.arrayBuffer(); if (onBytes) onBytes(b.byteLength, b.byteLength); return b; }
+  const r = await fetch(url, { mode: 'cors' });
+  if (!r.ok) throw new Error('HTTP ' + r.status + ' · ' + url.split('/').pop());
+  const total = +(r.headers.get('content-length') || 0), rd = r.body && r.body.getReader();
+  let buf;
+  if (rd) {
+    const parts = []; let got = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; if (onBytes) onBytes(got, total || got); }
+    buf = new Uint8Array(got); let o = 0; for (const p of parts) { buf.set(p, o); o += p.length; } buf = buf.buffer;
+  } else buf = await r.arrayBuffer();
+  await c.put(url, new Response(buf.slice(0), { headers: { 'content-type': r.headers.get('content-type') || 'application/octet-stream' } }));
+  return buf;
+}
+async function neuHave(voice) { try { const c = await caches.open(NEU.CACHE), f = neuFiles(voice); for (const u of Object.values(f)) if (!(await c.match(u))) return false; return true; } catch (e) { return false; } }
+function neuProg(pct, txt) {
+  neu.pct = pct;
+  const b = document.getElementById('neuBar'), t = document.getElementById('neuTxt');
+  if (b) b.style.width = Math.round(pct) + '%';
+  if (t) t.textContent = txt || (Math.round(pct) + '%');
+}
+let neuStartP = null;
+function neuStart(voice, download) {
+  if (!HAS_SDK || !window.caches || !window.Worker || !window.WebAssembly) return Promise.reject(new Error('Este navegador no permite la voz fluida.'));
+  if (neuStartP && neu.voice === voice) return neuStartP;
+  neuStop();
+  neu.voice = voice; neu.st = 'loading'; neu.err = '';
+  neuStartP = (async () => {
+    if (!download && !(await neuHave(voice))) throw new Error('not_downloaded');
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+    const f = neuFiles(voice), sizes = { ort: 0.15, wasm: SIMD_OK ? 10.6 : 9.8, phon: 0.12, pbin: 0.64, pdata: 18.1, model: 63.2, cfg: 0.01 };
+    const tot = Object.values(sizes).reduce((a, b) => a + b, 0), got = {};
+    const track = k => (g, t) => { got[k] = sizes[k] * (t ? g / t : 1); neuProg(Object.values(got).reduce((a, b) => a + b, 0) / tot * 96, download ? 'Descargando la voz… ' + Math.round(Object.values(got).reduce((a, b) => a + b, 0)) + ' de ' + NEU.MB + ' MB' : 'Preparando la voz…'); };
+    const B = {};
+    for (const k of ['cfg', 'ort', 'phon', 'pbin', 'wasm', 'pdata', 'model']) B[k] = await cacheBuf(f[k], track(k));
+    const txt = b => new TextDecoder().decode(b);
+    const cfg = JSON.parse(txt(B.cfg));
+    const blobUrl = (b, type) => URL.createObjectURL(new Blob([b], { type }));
+    const wasmUrl = blobUrl(B.wasm, 'application/wasm');
+    neuProg(97, 'Preparando la voz…');
+    const w = new Worker(blobUrl(NEU_WORKER, 'text/javascript'));
+    await new Promise((ok, no) => {
+      const t = setTimeout(() => no(new Error('La voz tardó demasiado en arrancar.')), 60000);
+      w.onmessage = e => {
+        const m = e.data;
+        if (m.type === 'ready') { clearTimeout(t); neu.rate = m.rate; ok(); }
+        else if (m.type === 'pcm' || m.type === 'err') { const p = neuPend.get(m.id); if (p) { neuPend.delete(m.id); m.type === 'pcm' ? p.ok(m.pcm) : p.no(new Error(m.msg)); } }
+        if (m.type === 'err' && m.id == null) { clearTimeout(t); no(new Error(m.msg)); }
+      };
+      w.onerror = e => { clearTimeout(t); no(new Error((e && e.message) || 'worker')); };
+      w.postMessage({ type: 'init', ortUrl: blobUrl(B.ort, 'text/javascript'), phonUrl: blobUrl(B.phon, 'text/javascript'),
+        wasmPaths: { 'ort-wasm-simd.wasm': wasmUrl, 'ort-wasm.wasm': wasmUrl }, cfg, model: B.model, pbin: B.pbin, pdata: B.pdata }, [B.model, B.pbin, B.pdata]);
+    });
+    neuW = w; neu.st = 'ready'; neuFailN = 0; neuProg(100, 'Lista');
+  })();
+  neuStartP.catch(e => { neu.st = 'off'; neu.err = (e && e.message) || 'error'; neuStartP = null; });
+  return neuStartP;
+}
+function neuStop() { if (neuW) { try { neuW.terminate(); } catch (e) {} } neuW = null; neuStartP = null; neu.st = 'off'; neuPend.forEach(p => p.no(new Error('stop'))); neuPend.clear(); neuCache.clear(); }
+function neuSynth(text, len) {
+  if (!neuW) return Promise.reject(new Error('off'));
+  const id = ++neuSeq;
+  return new Promise((ok, no) => { neuPend.set(id, { ok, no }); neuW.postMessage({ type: 'tts', id, text, len }); setTimeout(() => { if (neuPend.has(id)) { neuPend.delete(id); no(new Error('timeout')); } }, 30000); });
+}
+const NEU_LEN_CLI = { sanguineo: 0.9, colerico: 0.92, flematico: 1.08, melancolico: 1.04 };
+function neuLen(it) {
+  const est = (it.ctx && it.ctx.estilo) || S.estilo;
+  const base = it.role === 'cli' ? (NEU_LEN_CLI[it.ctx && it.ctx.tipo] || 1) : est === 'tracy' ? 1.05 : 0.95;
+  return base / Math.max(0.7, Math.min(1.4, S.voz.rate || 1));
+}
+function neuFetch(it) {
+  const len = neuLen(it), key = len.toFixed(2) + '|' + it.t;
+  if (neuCache.has(key)) return neuCache.get(key);
+  const pr = neuSynth(it.t.replace(/[«»"“”]/g, ''), len);
+  neuCache.set(key, pr); if (neuCache.size > 16) neuCache.delete(neuCache.keys().next().value);
+  pr.catch(() => neuCache.delete(key));
+  return pr;
+}
+/* El cliente habla con la voz del teléfono (si tiene voces en español) para distinguirlo del vendedor y del coach. */
+const useNeural = it => HAS_SDK && S.neu.on && neu.st === 'ready' && motor() !== 'tel' && neuFailN < 3 && !(it && it.role === 'cli' && SYN && synthVoices.length);
+function getCtx() {
+  if (!actx) {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+    try { actx = new C(); const comp = actx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3; const g = actx.createGain(); g.gain.value = 1.25; comp.connect(g); g.connect(actx.destination); actxOut = comp; } catch (e) { actx = null; }
+  }
+  return actx;
+}
+async function neuSpeak(it, end, fail) {
+  try {
+    const nx = spQ.find(x => x.g === spGen && useNeural(x)); if (nx) neuFetch(nx).catch(() => {});
+    const pcm = await neuFetch(it);
+    if (it.g !== spGen) return end();
+    const c = getCtx(); if (!c) return fail();
+    if (c.state !== 'running') { try { await c.resume(); } catch (e) {} }
+    const buf = c.createBuffer(1, pcm.length, neu.rate);
+    if (buf.copyToChannel) buf.copyToChannel(pcm, 0); else buf.getChannelData(0).set(pcm);
+    const src = c.createBufferSource(); src.buffer = buf; src.connect(actxOut || c.destination);
+    neuSrc = src;
+    src.onended = () => { if (neuSrc === src) neuSrc = null; neuFailN = 0; setTimeout(end, 90); };
+    src.start();
+  } catch (e) { neuFailN++; fail(); }
+}
 let player = null;
 const getPlayer = () => { if (!player) { try { player = new Audio(); player.preload = 'auto'; player.setAttribute('playsinline', ''); } catch (e) { player = null; } } return player; };
 async function natSpeak(it, rate, end, fail) {
@@ -582,7 +751,7 @@ async function aiStream(system, turns, { onText, signal, effort = 'low', tier = 
       throw e || { code: 'upstream_error' };
     }
   }
-  const A = window.AnthropicSDK.default;
+  const A = await loadSDK();
   if (!sdkClient || sdkKey !== apiKey()) { sdkKey = apiKey(); sdkClient = new A({ apiKey: sdkKey, dangerouslyAllowBrowser: true, maxRetries: 2 }); }
   let acc = '';
   try {
@@ -714,7 +883,8 @@ const IC = {
   book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h9a4 4 0 0 1 4 4v12H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h10"/></svg>',
   film: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>',
   ear: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-6 0M10 10a2 2 0 0 1 4 0"/></svg>',
-  pen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/></svg>'
+  pen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/></svg>',
+  bolt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>'
 };
 const sayBtn = (t, role, extra = '') => `<button class="say" data-act="say" data-text="${esc(t)}" data-role="${role || 'coach'}"${extra}>${IC.speaker}<span>Escuchar</span></button>`;
 function refreshStatus() {
@@ -743,6 +913,7 @@ window.addEventListener('hashchange', () => { if (stack.length) { while (stack.l
 
 /* ───────── vista: Hablar ───────── */
 const MODES = {
+  rapido: { t: '¿Qué le respondo? Al instante', d: 'Dime lo que te dijo el cliente y te respondo al momento con la frase exacta y la técnica de Dey o Tracy. Sin IA y sin internet.', ic: 'bolt', ai: false },
   coach: { t: 'Habla con tu coach', d: 'Pregúntale lo que quieras, pídele que te enseñe un cierre o que arme contigo tu presentación.', ic: 'headset', ai: true },
   cliente: { t: 'Tú vendes, la IA es el cliente', d: 'Un cliente real te pone objeciones según su personalidad. Al final te califica.', ic: 'target', ai: true },
   vendedor: { t: 'Tú compras, la IA te vende', d: 'Escucha a un vendedor experto con el estilo de Dey o de Tracy y ve qué técnica usa en cada frase.', ic: 'store', ai: true },
@@ -762,7 +933,7 @@ function chatRow(c, del) {
 function vHablar() {
   return `<div class="wrap">
   <section class="hero"><p class="eyebrow">Sala de práctica</p><h1>Habla con tu IA de ventas</h1><p class="lead muted">Con tu voz o escribiendo, como en una llamada. Practica vendiendo, escucha cómo vende un experto o pregúntale a tu coach.</p>${aiBanner()}
-  ${aiKind() ? `<div class="quick"><button class="btn gold wide big" data-act="quickTalk">${IC.mic} Hablar ahora con mi coach</button><button class="btn wide" data-act="testVoice" data-role="coach">${IC.speaker} Probar la voz</button></div><p class="small muted">La voz viene incluida: es la de tu teléfono, o la voz natural si activas Puter. La primera vez, el teléfono te pide permiso para el micrófono: toca «Permitir». Si no oyes nada, sube el volumen multimedia.</p>` : ''}</section>
+  ${aiKind() ? `<div class="quick"><button class="btn gold wide big" data-act="quickTalk">${IC.mic} Hablar ahora con mi coach</button><div class="row"><button class="btn wide" data-act="setup" data-m="rapido">${IC.bolt} ¿Qué le respondo?</button><button class="btn wide" data-act="testVoice" data-role="coach">${IC.speaker} Probar la voz</button></div></div>${HAS_SDK && !(S.neu.on && neu.st === 'ready') ? '<div class="notice"><b>¿La voz suena robótica?</b> Descarga gratis la voz fluida de hombre: habla natural, sin internet y sin IA. <button class="btn sm gold" data-act="goVoz">Descargar voz fluida</button></div>' : ''}<p class="small muted">La voz viene incluida: es la de tu teléfono, la voz fluida si la descargas, o la voz natural si activas Puter. La primera vez, el teléfono te pide permiso para el micrófono: toca «Permitir». Si no oyes nada, sube el volumen multimedia.</p>` : ''}</section>
   <div class="modes">${Object.entries(MODES).map(([k, m]) => `<button class="mode${m.ai ? '' : ' alt'}" data-act="setup" data-m="${k}"><span class="mi">${IC[m.ic]}</span><span class="mt"><b>${m.t}</b><small>${m.d}</small></span><span class="tags">${m.ai ? '<i>IA</i>' : ''}<i>Voz</i><i>Texto</i></span></button>`).join('')}</div>
   ${S.chats.length ? `<section class="block"><div class="bhead"><h2>Tus sesiones</h2><button class="link" data-act="go" data-v="perfil">Ver todas</button></div><ul class="crows">${S.chats.slice(0, 4).map(c => chatRow(c)).join('')}</ul></section>` : ''}
   </div>`;
@@ -808,6 +979,16 @@ function vBiblio() {
 /* ───────── vista: Perfil ───────── */
 let quiz = {}, resetAsk = false, restoreOpen = false, installEvt = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (curView === 'perfil' && !stack.length) render(); });
+function neuCard() {
+  const on = S.neu.on, st = neu.st, v = S.neu.voice;
+  const chips = `<div class="chips">${Object.entries(NEU.V).map(([k, x]) => `<button class="chip" data-act="neuVoice" data-v="${k}" aria-pressed="${v === k}">${esc(x[1])}</button>`).join('')}</div>`;
+  let body;
+  if (st === 'loading') body = `<div class="bar"><i id="neuBar" style="width:${Math.round(neu.pct)}%"></i></div><p class="small" id="neuTxt">${neu.pct ? Math.round(neu.pct) + '%' : 'Empezando…'}</p><p class="small muted">Puedes seguir usando la app mientras se descarga. Mejor con Wi-Fi.</p>`;
+  else if (on && st === 'ready') body = `<p class="status on">Activa: ${esc(NEU.V[neu.voice] ? NEU.V[neu.voice][1] : '')}. Habla sin internet.</p>${chips}<div class="row"><button class="btn sm gold" data-act="neuTest">Probar voz fluida</button><button class="btn sm" data-act="neuOff">Quitar y liberar espacio</button></div>`;
+  else body = `${chips}<button class="btn gold" data-act="neuGet">${on ? 'Volver a cargar la voz fluida' : 'Descargar voz fluida (' + NEU.MB + ' MB)'}</button>${neu.err && neu.err !== 'not_downloaded' ? `<p class="warn small">No se pudo: ${esc(neu.err)}. Revisa tu internet e intenta otra vez.</p>` : ''}`;
+  return `<div class="prov"><h3>Voz fluida en tu teléfono <span class="tags"><i>Gratis</i><i>Sin internet</i><i>Sin IA</i></span></h3>
+    <p class="small muted">Una voz neural de hombre, mucho más natural que la del teléfono. Se descarga una sola vez y queda guardada: después habla sin internet. Es la voz abierta Piper (código libre).</p>${body}</div>`;
+}
 function vPerfil() {
   if (HAS_SDK && !S.puterOn && navigator.onLine !== false) setTimeout(() => loadPuter().catch(() => {}), 0); /* así el botón Activar abre Puter al instante */
   const voices = synthVoices.slice().sort((a, b) => rankV(a) - rankV(b));
@@ -872,7 +1053,8 @@ function vPerfil() {
     : `<p class="small muted">${IN_CLAUDE ? 'Dentro de claude.ai la IA usa tu propia cuenta de Claude: no necesitas clave. Funciona en el navegador del computador; la app de Claude del celular no se la permite a las páginas.' : 'Esta versión no trae conexión directa a la IA.'} En el celular usa la app instalable, con IA y voz gratis: <a href="${INSTALL_URL}" target="_blank" rel="noopener">${INSTALL_URL.replace('https://', '')}</a></p>${IN_CLAUDE && caps.perm ? '<button class="btn sm" data-act="perms">Revisar permisos</button>' : ''}`}
   </section>
 
-  <section class="block"><h2>Voz</h2>
+  <section class="block" id="voz"><h2>Voz</h2>
+    ${HAS_SDK ? neuCard() : ''}
     <div class="chips"><button class="chip" data-act="tog" data-k="voz.on" aria-pressed="${S.voz.on}">La IA me habla en voz alta</button><button class="chip" data-act="tog" data-k="pausa" aria-pressed="${S.pausa}">Enviar cuando hago una pausa</button>${WebRec && !caps.dict ? `<button class="chip" data-act="tog" data-k="manos" aria-pressed="${S.manos}">Manos libres: escuchar cuando la IA termina</button>` : ''}</div>
     <label class="field"><span class="eyebrow">Velocidad de la voz · ${(S.voz.rate || 1).toFixed(2)}×</span><input type="range" min="0.75" max="1.35" step="0.05" value="${S.voz.rate || 1}" data-change="rate"></label>
     ${HAS_SDK && S.puterOn ? `<div class="field"><span class="eyebrow">Voz</span><div class="chips">${[['auto', 'Voz natural (Puter)'], ['tel', 'Voz del teléfono']].map(([v, t]) => `<button class="chip" data-act="motor" data-v="${v}" aria-pressed="${motor() === v}">${t}</button>`).join('')}</div></div>` : ''}
@@ -1052,10 +1234,11 @@ function parseTags(t) {
   while ((m = TAG_RX.exec(t))) m[1].split(/[;,/]| y /).forEach(n => { const k = norm(n.replace(/[«»"]/g, '').trim()); if (!k || k === 'ninguna') return; const l = LESSONS.find(x => norm(x.n.replace(/[«»]/g, '')) === k) || LESSONS.find(x => { const a = norm(x.n.replace(/[«»]/g, '')); return a.includes(k) || k.includes(a); }); if (l) addU(out, l.id); });
   return out;
 }
-const roleOf = c => c.mode === 'cliente' || c.mode === 'entrenado' ? 'cli' : c.mode === 'vendedor' ? 'vend' : 'coach';
+const roleOf = c => c.mode === 'cliente' || c.mode === 'entrenado' ? 'cli' : c.mode === 'vendedor' || c.mode === 'rapido' ? 'vend' : 'coach';
 const vctx = c => ({ estilo: c.cfg.estilo, tipo: c.cfg.tipo });
-const aiName = c => c.mode === 'coach' || c.mode === 'clase' ? 'Coach' : c.mode === 'vendedor' ? 'Vendedor' : (c.cfg.hide ? 'Tu cliente' : TIPO[c.cfg.tipo].persona);
+const aiName = c => c.mode === 'rapido' ? 'Respuesta' : c.mode === 'coach' || c.mode === 'clase' ? 'Coach' : c.mode === 'vendedor' ? 'Vendedor' : (c.cfg.hide ? 'Tu cliente' : TIPO[c.cfg.tipo].persona);
 function chatTitle(mode, cfg) {
+  if (mode === 'rapido') return '¿Qué le respondo?';
   if (mode === 'coach') return 'Coach · ' + EST[cfg.estilo].n;
   if (mode === 'clase') return 'Clase · ' + MODS[cfg.mi].t;
   if (mode === 'vendedor') return 'Te venden ' + cfg.prod + ' · ' + EST[cfg.estilo].corto;
@@ -1071,12 +1254,12 @@ function msgsHTML(c) {
 }
 OV.chat = () => {
   const c = chat, local = c.mode === 'entrenado';
-  const right = `${(c.mode === 'cliente' || local) ? '<button class="btn sm" data-act="pista">Pista</button>' : ''}${c.mode !== 'coach' && c.mode !== 'clase' ? '<button class="btn sm gold" data-act="evaluar">Terminar</button>' : ''}<button class="iconbtn" data-act="tog" data-k="voz.on" aria-label="${S.voz.on ? 'Silenciar voz' : 'Activar voz'}">${S.voz.on ? IC.speaker : IC.mute}</button>`;
-  const sub = c.mode === 'cliente' || local ? `${ETAPA[c.cfg.etapa][0]} · ${DIF[c.cfg.dif][0]}` : c.mode === 'vendedor' ? 'Tú eres el comprador' : c.mode === 'clase' ? 'Clase por voz' : EST[c.cfg.estilo].n;
+  const right = `${(c.mode === 'cliente' || local) ? '<button class="btn sm" data-act="pista">Pista</button>' : ''}${c.mode !== 'coach' && c.mode !== 'clase' && c.mode !== 'rapido' ? '<button class="btn sm gold" data-act="evaluar">Terminar</button>' : ''}<button class="iconbtn" data-act="tog" data-k="voz.on" aria-label="${S.voz.on ? 'Silenciar voz' : 'Activar voz'}">${S.voz.on ? IC.speaker : IC.mute}</button>`;
+  const sub = c.mode === 'rapido' ? 'Sin IA · funciona sin internet' : c.mode === 'cliente' || local ? `${ETAPA[c.cfg.etapa][0]} · ${DIF[c.cfg.dif][0]}` : c.mode === 'vendedor' ? 'Tú eres el comprador' : c.mode === 'clase' ? 'Clase por voz' : EST[c.cfg.estilo].n;
   return `${head(c.title, sub, right)}
   ${local && c.local ? `<div class="heat"><span class="eyebrow">Interés del cliente</span><div class="bar"><i id="heat" style="width:${c.local.heat}%"></i></div></div>` : ''}
   <div class="sbody" id="msgsBox"><div class="wrap msgs" id="msgsIn">${msgsHTML(c)}</div></div>
-  <footer class="sfoot">${composer('chatIn', c.mode === 'vendedor' ? 'Responde como comprador…' : c.mode === 'coach' || c.mode === 'clase' ? 'Habla o escribe a tu coach…' : 'Háblale a tu cliente…')}</footer>`;
+  <footer class="sfoot">${composer('chatIn', c.mode === 'rapido' ? 'Dime qué te dijo el cliente…' : c.mode === 'vendedor' ? 'Responde como comprador…' : c.mode === 'coach' || c.mode === 'clase' ? 'Habla o escribe a tu coach…' : 'Háblale a tu cliente…')}</footer>`;
 };
 function scrollMsgs() { const b = $('#msgsBox'); if (b) b.scrollTop = b.scrollHeight; }
 function drawChatMsgs() { const el = $('#msgsIn'); if (!el || !chat) return; el.innerHTML = msgsHTML(chat); scrollMsgs(); const h = $('#heat'); if (h && chat.local) h.style.width = chat.local.heat + '%'; }
@@ -1090,7 +1273,7 @@ function startChat(mode, cfg) {
 function openChat(c, fresh) {
   while (stack.length && ['setup', 'eval'].includes(stack[stack.length - 1].type)) stack.pop();
   chat = c; S.chats = [c, ...S.chats.filter(x => x !== c)]; push({ type: 'chat' });
-  if (fresh) { if (c.mode === 'entrenado') localStart(c); else aiTurn(c); }
+  if (fresh) { if (c.mode === 'entrenado') localStart(c); else if (c.mode === 'rapido') quickStart(c); else aiTurn(c); }
 }
 const boundary = t => { let i = -1; const rx = /[.!?…]["»”)]?\s/g; let m; while ((m = rx.exec(t))) i = m.index + m[0].length; return i; };
 async function aiTurn(c) {
@@ -1134,6 +1317,7 @@ function send(id) {
   el.value = ''; grow(el); hush();
   c.msgs.push({ w: 'u', t: txt }); c.at = Date.now(); save(); drawChatMsgs();
   if (c.mode === 'entrenado') return localTurn(c, txt);
+  if (c.mode === 'rapido') return quickTurn(c, txt);
   aiTurn(c);
 }
 
@@ -1241,6 +1425,79 @@ Devuelve SOLO JSON: {"ok": true o false, "bien": "qué hizo bien, 1 frase", "mej
     o.st = 'fb'; drawTop();
     say((o.g.ok ? 'Bien. ' : '') + (o.g.mejora || ''), 'coach', {});
   } catch (e) { if (stack[stack.length - 1] !== o) return; o.st = 'self'; drawTop(); }
+}
+
+/* ───────── ¿Qué le respondo? Respuestas al instante, sin IA ─────────
+   Reconoce lo que dijo el cliente (o lo que preguntas) y responde con la frase y la técnica del curso. */
+const STOP = new Set('que los las del una uno unos unas por para con sin pero como mas muy este esta eso esa ese son fue ser hay les nos ella ellos usted ustedes tengo tiene tienes dice dijo cliente clientes digo respondo responder contesto contestar cuando algo todo nada'.split(' '));
+const QP = [
+  [/\b(caro|costoso|carisimo|precio alto|mucho dinero|muy alto)\b/, 'obj-caro'],
+  [/\b(pensar|pensarlo|pienso|lo medito|le aviso|te aviso|despues le llamo)\b/, 'obj-pensar'],
+  [/\b(consultar|consultarlo|esposa|esposo|marido|mi mujer|socio|pareja|mi jefe|platicarlo)\b/, 'obj-consultar'],
+  [/(no tengo dinero|no me alcanza|muchos gastos|gastos|presupuesto|quincena|no puedo pagar|sin dinero|ando corto)/, 'obj-gastos'],
+  [/\b(primo|cunado|sobrino|conocido|un amigo|familiar|ya tengo proveedor|ya le compro|ya compro)\b/, 'obj-primo'],
+  [/(estoy viendo|solo viendo|nada mas viendo|curiosidad|solo pregunto|solo informacion)/, 'obj-viendo'],
+  [/(no lo voy a decidir hoy|hoy no|otro dia|no decido hoy)/, 'obj-nohoy'],
+  [/(mandame|mandeme|envieme|enviame|manda la informacion|por correo|por whatsapp|folleto|catalogo|cotizacion)/, 'obj-info'],
+  [/(no me interesa|no gracias|no lo necesito|no estoy interesad|no quiero nada)/, 'obj-nointeresa'],
+  [/(no tengo tiempo|ocupad|tengo prisa|llameme despues|llamame despues|marqueme luego)/, 'obj-tiempo'],
+  [/(mas barato|me lo dejan|me lo dan en|competencia|otra cotizacion|en otro lado|en otra tienda|alla me)/, 'obj-barato'],
+  [/(mala experiencia|me quedaron mal|no confio|desconfi|estafa|fraude|me robaron|ya me engan)/, 'zapato'],
+  [/(no estoy seguro|no se si|me da miedo|funcione|y si no sirve)/, 'otros'],
+  [/(presion|presionando|me esta vendiendo|no me presione)/, 'retirada'],
+  [/(mas adelante|proximo ano|en unos meses|todavia no|el otro mes|despues de diciembre)/, 'espera']
+];
+const QX = [
+  [/(cerrar|cierre|cierro|no se decide|indecis|como le pido|pedir la venta)/, ['doble', 'amarre', 'conclusion', 'silencio']],
+  [/(referid|recomend)/, ['ref-nombres', 'ref-cita']],
+  [/(cita|llamada|por telefono|llamarle)/, ['cita-tel', 'obj-tiempo', 'obj-info']],
+  [/(presentacion|presentar|demostracion)/, ['presentacion', 'consultiva', 'sietepasos']],
+  [/(rechazo|miedo a vender|nervios|desanim|me dicen que no)/, ['rechazo', 'autoconcepto']],
+  [/(prospect|clientes nuevos|conseguir clientes|a quien le vendo)/, ['prospectar', 'ref-nombres']],
+  [/(cuando digo el precio|cuando doy el precio|decir el precio)/, ['precio']],
+  [/(objecion|objeciones)/, ['dosno', 'seispasos', 'aisla']],
+  [/(lo que mas le importa|razon principal|por que compra)/, ['boton']]
+];
+const qWords = t => norm(t).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w));
+function quickMatch(txt) {
+  const q = ' ' + norm(txt).replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ') + ' ', words = new Set(qWords(txt)), sc = new Map();
+  const add = (id, v) => { if (LES[id]) sc.set(id, (sc.get(id) || 0) + v); };
+  for (const l of LESSONS) {
+    let v = 0; const tags = ' ' + norm(l.tags || '') + ' ';
+    for (const w of words) { if (tags.includes(' ' + w + ' ')) v += 2; }
+    for (const r of l.resp) if (r.cl) { const cw = new Set(qWords(r.cl)); for (const w of words) if (cw.has(w)) v += 1.5; }
+    if (v) add(l.id, l.k === 'obj' ? v * 1.3 : v);
+  }
+  for (const [rx, id] of QP) if (rx.test(q)) add(id, 12);
+  for (const [rx, ids] of QX) if (rx.test(q)) ids.forEach((id, i) => add(id, 7 - i));
+  return [...sc.entries()].sort((a, b) => b[1] - a[1]).map(([id, v]) => ({ l: LES[id], v }));
+}
+function quickStart(c) {
+  c.qi = {};
+  const t = 'Dime qué te dijo el cliente, tal cual, y te doy la respuesta al momento. Por ejemplo: «está muy caro», «lo voy a pensar» o «mándeme información». También puedes preguntarme cómo cerrar.';
+  c.msgs.push({ w: 'a', t }); save(); if (chat === c) drawChatMsgs();
+  say(t, 'coach', { estilo: c.cfg.estilo }); handsFree(c);
+}
+function quickTurn(c, txt) {
+  c.qi = c.qi || {};
+  const hits = quickMatch(txt);
+  let ans, note, tec;
+  if (!hits.length || hits[0].v < 2) {
+    ans = 'Comprendo. Dígame, ¿qué es lo que más le preocupa?';
+    note = 'No reconocí esa frase, así que usa la regla de Dey de «dos no y un sí»: no discutas, no contradigas sus emociones y haz una pregunta para que el cliente diga su verdadera objeción. Prueba diciéndome otra frase del cliente, por ejemplo «está muy caro».';
+    tec = ['dosno', 'seispasos'];
+  } else {
+    const top = hits[0].l, opts = [...top.resp.filter(r => r.m).map(r => ({ m: r.m, c: r.c })), ...top.fr.map(f => ({ m: f.replace(/^«|»$/g, ''), c: '' }))];
+    const i = (c.qi[top.id] || 0) % opts.length; c.qi[top.id] = i + 1;
+    const o = opts[i], alt = hits.find(h => h.l.id !== top.id && h.v >= 2 && h.l.fr && h.l.fr.length);
+    ans = o.m;
+    note = `${top.n.replace(/[«»]/g, '')} · ${top.src}. ${o.c || top.idea.split('. ')[0] + '.'}${alt ? ` Si insiste, prueba «${alt.l.n.replace(/[«»]/g, '')}»: «${alt.l.fr[0].replace(/^«|»$/g, '')}»` : ''}${opts.length > 1 ? ' Repite la frase del cliente para escuchar otra respuesta.' : ''}`;
+    tec = [top.id, ...hits.slice(1, 3).filter(h => h.v >= 2).map(h => h.l.id)];
+  }
+  c.msgs.push({ w: 'a', t: ans, tec }); c.msgs.push({ w: 's', t: note }); c.at = Date.now(); save();
+  if (chat === c) drawChatMsgs();
+  say(ans, 'vend', { estilo: c.cfg.estilo });
+  handsFree(c);
 }
 
 /* ───────── cliente entrenado (sin IA) ───────── */
@@ -1405,8 +1662,9 @@ const ACT = {
   back: () => pop(),
   closeAll: () => { while (stack.length) leave(stack.pop()); drawTop(); render(); },
   say: b => { hush(); let ctx = {}; try { ctx = JSON.parse(b.dataset.ctx || '{}'); } catch (e) {} if (!canSpeak()) return toast('Aquí la página no puede hablar en voz alta.'); say(b.dataset.text, b.dataset.role, ctx, true); },
-  setup: b => { const m = b.dataset.m; while (stack.length && ['setup', 'eval'].includes(stack[stack.length - 1].type)) stack.pop(); push({ type: 'setup', m, cfg: defCfg(m) }); },
+  setup: b => { const m = b.dataset.m; if (m === 'rapido') { while (stack.length) leave(stack.pop()); drawTop(); return startChat('rapido', { estilo: S.estilo, prod: S.prod }); } while (stack.length && ['setup', 'eval'].includes(stack[stack.length - 1].type)) stack.pop(); push({ type: 'setup', m, cfg: defCfg(m) }); },
   cfg: b => { const o = stack[stack.length - 1]; syncSetup(o); o.cfg[b.dataset.k] = b.dataset.v; drawTop(true); },
+  goVoz: () => { while (stack.length) leave(stack.pop()); drawTop(); go('perfil'); setTimeout(() => { const k = $('#voz'); if (k) k.scrollIntoView(); }, 50); },
   goKey: () => { while (stack.length) leave(stack.pop()); drawTop(); go('perfil'); setTimeout(() => { const k = $('#ia'); if (k) k.scrollIntoView(); }, 50); },
   startChat: () => {
     const o = stack[stack.length - 1]; syncSetup(o); const cfg = Object.assign({}, o.cfg);
@@ -1488,7 +1746,8 @@ Devuelve SOLO JSON: {"t": "título corto", "ctx": "situación en 1 frase", "line
     try { const t = await aiStream('Responde en español con una frase corta.', [{ role: 'user', content: 'Di que la IA funciona y que estás lista para practicar ventas.' }], { maxTokens: 300 }); rows.pop(); put('IA · ' + aiStatus().t, '«' + cleanAI(t).slice(0, 80) + '» (' + ((Date.now() - t0) / 1000).toFixed(1) + ' s)', true); }
     catch (e) { rows.pop(); put('IA', errMsg(e.code, e.message), false); }
     put('Voces del teléfono en español', SYN ? (synthVoices.length ? synthVoices.length + ' · ' + synthVoices.slice(0, 2).map(v => v.name).join(', ') : 'ninguna') : 'no disponibles', SYN ? synthVoices.length > 0 : undefined);
-    put('Voz que se usa', (caps.tts && !ttsOff) ? 'voces de Claude' : useNatural() ? 'voz natural (Puter)' : 'voz del teléfono');
+    put('Voz que se usa', (caps.tts && !ttsOff) ? 'voces de Claude' : useNeural() ? 'voz fluida (en el teléfono)' : useNatural() ? 'voz natural (Puter)' : 'voz del teléfono');
+    if (HAS_SDK) put('Voz fluida', S.neu.on ? (neu.st === 'ready' ? 'lista, sin internet' : neu.st === 'loading' ? 'cargando…' : 'no cargó' + (neu.err ? ': ' + neu.err : '')) : 'no descargada (Perfil → Voz)', S.neu.on ? neu.st === 'ready' : undefined);
     put('IA del computador (Chrome)', localAvail === 'available' ? 'lista' : localAvail === 'downloadable' || localAvail === 'downloading' ? 'disponible para descargar en Perfil → IA' : 'no disponible en este navegador o equipo', localAvail === 'available' ? true : undefined);
     put('Micrófono', canMic() ? 'disponible' : 'este navegador no permite dictar: usa Chrome', canMic());
     try { if (navigator.permissions) { const st = await navigator.permissions.query({ name: 'microphone' }); put('Permiso del micrófono', st.state === 'granted' ? 'permitido' : st.state === 'denied' ? 'bloqueado: actívalo en el candado de la barra de direcciones' : 'se pedirá cuando hables', st.state !== 'denied'); } } catch (e) {}
@@ -1512,6 +1771,19 @@ Devuelve SOLO JSON: {"t": "título corto", "ctx": "situación en 1 frase", "line
     try { toast('Preparando la IA del computador…'); const ss = await LanguageModel.create({ ...LM_OPTS, monitor: lmMonitor }); ss.destroy(); localAvail = 'available'; toast('La IA del computador está lista.'); refreshStatus(); render(); }
     catch (e) { toast('No se pudo preparar la IA del computador' + (e && e.message ? ': ' + e.message : '.')); }
   },
+  neuGet: async () => {
+    S.neu.on = true; save(); neu.err = ''; neu.pct = 0;
+    const pr = neuStart(S.neu.voice, true); render(); const k = $('#voz'); if (k) k.scrollIntoView();
+    try { await pr; toast('Voz fluida lista.'); if (curView === 'perfil' && !stack.length) render(); hush(); say('Hola, campeón. Esta es tu voz fluida. Vamos a cerrar más ventas.', 'coach', {}, true); }
+    catch (e) { if (curView === 'perfil' && !stack.length) render(); toast('No se pudo descargar la voz fluida. Revisa tu internet.'); }
+  },
+  neuVoice: async b => {
+    const v = b.dataset.v; if (v === S.neu.voice && (neu.st === 'ready' || !S.neu.on)) { S.neu.voice = v; save(); return render(); }
+    S.neu.voice = v; save();
+    if (S.neu.on) { const have = await neuHave(v); if (!have) toast('Esa voz se descarga aparte (unos 63 MB).'); ACT.neuGet(); } else render();
+  },
+  neuTest: () => { hush(); neuFailN = 0; say('¿Le gusta el producto? Entonces, ¿lo dejamos a nombre suyo o al de la empresa?', 'vend', {}, true); },
+  neuOff: async () => { neuStop(); S.neu.on = false; save(); try { await caches.delete(NEU.CACHE); } catch (e) {} toast('Voz fluida quitada.'); render(); },
   quickTalk: () => { S.voz.on = true; save(); startChat('coach', defCfg('coach')); },
   testAI: async b => { toast('Probando la conexión…'); try { const t = await aiStream('Responde en español con una frase corta.', [{ role: 'user', content: 'Saluda y di que estás listo para practicar ventas.' }], { maxTokens: 300, kind: (b && b.dataset && b.dataset.p) || undefined }); toast('Funciona: «' + cleanAI(t).slice(0, 70) + '»'); } catch (e) { toast(errMsg(e.code, e.message)); } },
   perms: async () => { try { await caps.perm.manage(); } catch (e) { toast('Abre el menú de Permisos de esta página y permite que use Claude.'); } aiOff = false; refreshStatus(); },

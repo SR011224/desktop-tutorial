@@ -887,3 +887,72 @@ D.ESTILOS = {
     vende: "Vendes con el estilo de Brian Tracy: consultivo y sereno. Primero preguntas y escuchas, encuentras el botón caliente, presentas sólo los beneficios que responden a lo que dijo, haces una pregunta de prueba después de cada beneficio, aíslas cada objeción antes de resolverla y cierras con invitación, directivo, punto menor o autorización." }
 };
 })(window.DOJO);
+
+/* ───── Más Tracy y objeciones de todos los días (redactado para esta app a partir de los métodos de Brian Tracy y Alex Dey) ───── */
+(function () {
+  const D = window.DOJO;
+  const add = (mod, ls) => { ls.forEach(l => D.LESSONS.push(l)); const m = D.MODULES.find(x => x.id === mod); if (m) ls.forEach(l => m.ls.push(l.id)); };
+  const setD = (mod, d) => { const m = D.MODULES.find(x => x.id === mod); if (m) m.d = d; };
+  setD('m8', 'Invitación, directivo, punto menor, autorización, el cachorrito, el botón caliente, la retirada, el costo de esperar y otros clientes como usted.');
+  setD('m10', 'Está caro, lo voy a pensar, lo tengo que consultar, tengo gastos, le compro a mi primo, sólo estoy viendo, no lo decido hoy, mándeme información, no me interesa, no tengo tiempo y allá es más barato.');
+  add('m8', [
+    { id: "boton", u: 6, n: "El botón caliente", src: "Brian Tracy · Psicología de ventas", k: "tracy", tags: "boton caliente razon principal motivo por que compra lo que mas le importa",
+      idea: "Tracy enseña que cada cliente compra por una razón principal: su botón caliente. Descúbrelo con preguntas, presenta todo alrededor de esa razón y, al cerrar, repítela. La gente no compra el producto: compra lo que el producto hace por ella.",
+      f: ["Pregunta: «¿Qué es lo más importante para usted en…?»", "Escucha la palabra que repite: ése es su botón caliente.", "Presenta cada beneficio conectado a esa razón.", "Cierra repitiéndola: «Si esto le da…, ¿lo dejamos listo hoy?»."],
+      fr: ["Me dijo que lo más importante para usted es la tranquilidad de su familia. Esto se la da desde hoy. ¿Lo dejamos listo?"],
+      err: "Recitar todas las características. Al cliente sólo le importa la que toca su razón principal.",
+      mc: [["¿Qué es el botón caliente?", ["El descuento más grande", "La razón principal por la que el cliente compraría", "El producto más caro"], 1, "Todo gira alrededor de esa razón."], ["¿Cuándo lo usas en el cierre?", ["Nunca", "Lo repites al pedir la decisión", "Sólo al despedirte"], 1, "Repetirlo conecta la decisión con lo que más le importa."]],
+      resp: [{ cl: "Lo que más me preocupa es que mi familia quede protegida.", m: "Eso es exactamente lo que logra este plan: su familia queda protegida desde el primer día. Si eso es lo más importante para usted, ¿lo dejamos a su nombre o al de su esposa?", c: "Repite el botón caliente del cliente y cierra con doble alternativa." }] },
+    { id: "retirada", u: 6, n: "Cierre de retirada", src: "Brian Tracy", k: "tracy", tags: "retirada presion no le insisto no es para usted alejarse",
+      idea: "Cuando el cliente siente presión, se defiende. Tracy recomienda bajar la presión y, con calma, dar a entender que no necesitas venderle a toda costa: lo que es escaso y no se persigue se valora más. Se usa con honestidad, nunca como amenaza falsa.",
+      f: ["Baja el ritmo y la voz.", "«Quizá esto no es para usted, y está bien.»", "Pregunta qué tendría que pasar para que sí lo fuera.", "Escucha: la respuesta es la verdadera objeción."],
+      fr: ["Tal vez esto no es para usted, y lo entiendo. Dígame, ¿qué tendría que tener para que sí lo fuera?"],
+      err: "Usarlo como amenaza («si no compra hoy se lo pierde») cuando no es verdad. Destruye la confianza.",
+      mc: [["¿Para qué sirve el cierre de retirada?", ["Para presionar más", "Para bajar la presión y descubrir la objeción real", "Para terminar la cita"], 1, "Sin presión, el cliente dice lo que de verdad lo frena."], ["¿Qué nunca debes hacer con él?", ["Hablar con calma", "Inventar una urgencia falsa", "Hacer una pregunta"], 1, "La ética va primero."]],
+      resp: [{ cl: "Siento que me está presionando mucho.", m: "Tiene razón, y le pido una disculpa. Quizá esto no es para usted, y está bien. Sólo dígame, ¿qué tendría que tener para que sí le sirviera?", c: "Reconoce, baja la presión y pregunta por la condición que haría que sí compre." }] },
+    { id: "espera", u: 6, n: "El costo de esperar", src: "Brian Tracy · Alex Dey", k: "tracy", tags: "esperar costo de esperar despues mas adelante el proximo ano luego postergar retrasar",
+      idea: "Posponer también cuesta. Tracy propone calcular con el cliente lo que pierde cada mes que no decide, y Dey lo resume así: si hoy le parece caro, dentro de un año le va a costar más. Haz la cuenta con él, en voz alta y con números sencillos.",
+      f: ["«¿Me permite hacer una cuenta rápida con usted?»", "Calcula lo que pierde o deja de ganar por mes.", "Multiplica por los meses que quiere esperar.", "«¿Vale la pena perder eso por esperar?»."],
+      fr: ["Si cada mes que espera pierde alrededor de cien pesos, en seis meses son seiscientos. ¿Vale la pena perder eso por esperar?"],
+      err: "Exagerar las cifras. Si la cuenta no es real, el cliente lo nota y se cae la venta.",
+      mc: [["¿Qué muestra el costo de esperar?", ["Que el producto es barato", "Lo que el cliente pierde cada mes que pospone", "Que tú tienes prisa"], 1, "Esperar también tiene precio."], ["¿Cómo se hace la cuenta?", ["En voz alta, con números sencillos y reales", "Con cifras exageradas", "Por escrito, después de la cita"], 0, "Simple y verdadero."]],
+      resp: [{ cl: "Mejor lo veo más adelante, el próximo año.", m: "Lo entiendo. ¿Me permite hacer una cuenta rápida? Cada mes que espera deja de ahorrar unos cien pesos; en un año son mil doscientos. ¿Vale la pena perder eso por esperar, o empezamos de una vez?", c: "Calcula con el cliente lo que cuesta posponer y cierra con una pregunta de decisión." }] },
+    { id: "otros", u: 6, n: "Otros clientes como usted", src: "Brian Tracy", k: "tracy", tags: "otros clientes tambien pensaban igual sentia historia testimonio desconfio no estoy seguro",
+      idea: "La gente se siente segura cuando sabe que otros como ella ya tomaron la decisión y les fue bien. Tracy recomienda contar casos reales de clientes parecidos: cómo se sentían, qué dudas tenían y qué encontraron después de comprar.",
+      f: ["«Entiendo cómo se siente.»", "«Otros clientes se sentían igual al principio.»", "«Y lo que encontraron fue que…» (resultado real).", "Cierra con una pregunta de decisión."],
+      fr: ["Entiendo cómo se siente. Muchos de mis clientes se sentían igual, y lo que encontraron fue que en tres meses ya habían recuperado la inversión."],
+      err: "Inventar testimonios. Usa sólo casos reales y verificables.",
+      mc: [["¿Qué da seguridad al cliente en este cierre?", ["Saber que otros como él ya decidieron y les fue bien", "Que le bajes el precio", "Que hables más rápido"], 0, "La prueba social calma la duda."], ["¿Qué casos cuentas?", ["Los que te imaginas", "Sólo casos reales de clientes parecidos", "Los de la competencia"], 1, "La honestidad sostiene la venta."]],
+      resp: [{ cl: "No sé, no estoy seguro de que me vaya a funcionar.", m: "Entiendo cómo se siente. Don Ernesto, un cliente con un negocio como el suyo, pensaba igual; lo que encontró fue que en tres meses ya había recuperado la inversión. ¿Le gustaría empezar como él, con el plan básico?", c: "Sé cómo se siente, otros se sintieron igual, y esto encontraron; luego cierra." }] }
+  ]);
+  add('m10', [
+    { id: "obj-info", u: 7, n: "«Mándeme información»", src: "Brian Tracy · Alex Dey", k: "obj", tags: "mandeme informacion envieme correo whatsapp folleto catalogo mandame info por correo cotizacion por escrito",
+      idea: "«Mándeme información» suele ser una forma amable de despedirte. Tracy aconseja no enviar folletos para que el cliente decida solo, porque nadie se vende a sí mismo con un papel: ofrece llevarla y explicarla en pocos minutos. Dey lo convierte en cita con doble alternativa.",
+      f: ["«Con gusto.»", "«La información sola no explica cómo le sirve a usted.»", "Ofrece explicarla en diez minutos.", "Cita con doble alternativa: «¿Le queda mejor el martes o el jueves?»."],
+      fr: ["Con gusto se la llevo. Son diez minutos y se la explico según lo que usted necesita. ¿Le queda mejor el martes o el jueves?"],
+      err: "Mandar el folleto y esperar. Casi nadie lo lee y la venta se enfría.",
+      mc: [["¿Qué significa muchas veces «mándeme información»?", ["Que ya decidió comprar", "Una forma amable de despedirte", "Que quiere un descuento"], 1, "Conviértela en una cita."], ["¿Cómo respondes?", ["Mando el folleto y espero", "Ofrezco explicarla en pocos minutos y doy dos opciones de día", "Insisto en venderle por teléfono"], 1, "Doble alternativa para la cita."]],
+      resp: [{ cl: "Mejor mándeme la información por WhatsApp y yo la reviso.", m: "Con gusto. Sólo que la información sola no le dice cómo le sirve a usted. Son diez minutos y se la explico según lo que necesita. ¿Le queda mejor el martes o el jueves?", c: "Acepta con amabilidad y convierte el envío en una cita breve con doble alternativa." }] },
+    { id: "obj-nointeresa", u: 7, n: "«No me interesa»", src: "Brian Tracy · Alex Dey", k: "obj", tags: "no me interesa no gracias no lo necesito no quiero no estoy interesado",
+      idea: "Casi siempre «no me interesa» llega antes de que el cliente sepa qué ofreces: es un reflejo, no una decisión. No discutas (dos no y un sí): reconoce y haz una pregunta sobre su necesidad que despierte curiosidad.",
+      f: ["«Lo entiendo, mucha gente me dice eso al principio.»", "Pregunta por un resultado que sí le importa.", "Si contesta, pide permiso para dos minutos.", "Si de verdad no hay necesidad, despídete bien y pide un referido."],
+      fr: ["Lo entiendo, mucha gente me lo dice al principio. Sólo una pregunta: ¿le interesaría pagar menos por lo mismo que ya usa?"],
+      err: "Contestar «pero déjeme explicarle». Suena a que no escuchaste.",
+      mc: [["¿Qué suele ser «no me interesa» al principio?", ["Una decisión final", "Un reflejo antes de saber qué ofreces", "Una grosería"], 1, "Por eso respondes con una pregunta."], ["¿Qué haces después de reconocerlo?", ["Una pregunta sobre un resultado que le importe", "Leerle el folleto completo", "Colgar"], 0, "La pregunta despierta interés."]],
+      resp: [{ cl: "No, gracias, no me interesa.", m: "Lo entiendo, mucha gente me lo dice al principio. Sólo una pregunta: ¿le interesaría pagar menos por lo mismo que ya usa? Si es así, en dos minutos le digo cómo.", c: "Reconoce sin discutir y responde con una pregunta sobre un resultado que le importa." }] },
+    { id: "obj-tiempo", u: 7, n: "«No tengo tiempo»", src: "Alex Dey · Brian Tracy", k: "obj", tags: "no tengo tiempo estoy ocupado ando ocupado ahorita no puedo llameme despues tengo prisa",
+      idea: "Respeta el tiempo del cliente y pide muy poco: Dey propone fijar una cita corta con doble alternativa y Tracy recomienda no vender por teléfono, sólo conseguir la cita. Pide la cita; no expliques todo.",
+      f: ["«Por eso le llamo rápido.»", "Pide poco tiempo y concreto: diez minutos.", "Doble alternativa de horario.", "Confirma y cuelga: no vendas por teléfono."],
+      fr: ["Por eso seré breve. Sólo necesito diez minutos. ¿Le queda mejor mañana a las nueve o el jueves a las cinco?"],
+      err: "Ponerte a explicar todo por teléfono justo cuando te dijo que no tiene tiempo.",
+      mc: [["¿Qué pides cuando no tiene tiempo?", ["Una hora para la presentación", "Una cita corta con dos opciones de horario", "Que te llame él"], 1, "Poco y concreto."], ["¿Qué no haces por teléfono?", ["Pedir la cita", "Vender todo el producto", "Saludar"], 1, "Por teléfono sólo consigues la cita."]],
+      resp: [{ cl: "Ahorita ando muy ocupado, no tengo tiempo.", m: "Por eso seré breve. Sólo necesito diez minutos para mostrarle cómo ahorrar tiempo con esto. ¿Le queda mejor mañana a las nueve o el jueves a las cinco?", c: "Respeta su tiempo, pide poco y cierra la cita con doble alternativa." }] },
+    { id: "obj-barato", u: 7, n: "«Allá me lo dejan más barato»", src: "Brian Tracy · Alex Dey", k: "obj", tags: "competencia mas barato alla me lo dan otro lado me lo dejan en menos otra cotizacion mejor precio descuento",
+      idea: "No ataques a la competencia. Compara lo que incluye cada opción: garantía, servicio, calidad y lo que cuesta un problema después. Tracy recomienda explicar por qué tu precio es el que es; Dey, preguntar qué es más importante para el cliente.",
+      f: ["«Puede ser, y está en su derecho de comparar.»", "Pregunta qué incluye la otra opción.", "Muestra lo que tú incluyes y lo que cuesta un problema después.", "«¿Qué es más importante para usted, el precio o la tranquilidad?»."],
+      fr: ["Puede ser. Sólo compare lo que incluye: garantía, servicio y respaldo. ¿Qué es más importante para usted, pagar menos hoy o no tener problemas después?"],
+      err: "Hablar mal de la competencia o igualar el precio en el acto.",
+      mc: [["¿Qué haces con la competencia?", ["Hablar mal de ella", "Comparar lo que incluye cada opción", "Igualar el precio de inmediato"], 1, "Se compara valor, no sólo precio."], ["¿Con qué pregunta cierras?", ["«¿Qué es más importante para usted?»", "«¿Cuánto le cobraron allá?»", "«¿Por qué no compra allá?»"], 0, "Deja que el cliente elija lo que valora."]],
+      resp: [{ cl: "En otro lado me lo dejan más barato.", m: "Puede ser, y hace bien en comparar. Sólo revise qué incluye: aquí tiene garantía de un año y servicio en su casa. ¿Qué es más importante para usted, pagar menos hoy o no tener problemas después?", c: "No ataca a la competencia: compara lo que incluye y deja elegir al cliente lo que valora." }] }
+  ]);
+})();

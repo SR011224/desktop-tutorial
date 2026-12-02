@@ -8,9 +8,9 @@ const tpl = read('shell.html').replace('/*CSS*/', () => read('styles.css'));
 const fill = t => t.replace('/*DATA*/', () => read('data.js')).replace('/*APP*/', () => read('app.js'));
 const page = fill(tpl);
 writeFileSync(here('dojo.html'), page);
-const sdk = readFileSync(here('vendor/anthropic-sdk.min.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
-const tplPwa = tpl.replace('<script>\n/*DATA*/', () => '<script>\n' + sdk + '\n</script>\n<script>\n/*DATA*/');
-if (tplPwa === tpl) throw new Error('No se pudo insertar el SDK');
+const tplPwa = tpl.replace('<script>\n/*DATA*/', () => '<script>window.CIERRES_APP = 1;</script>\n<script>\n/*DATA*/');
+writeFileSync(here('anthropic-sdk.js'), readFileSync(here('vendor/anthropic-sdk.min.js'), 'utf8'));
+if (tplPwa === tpl) throw new Error('No se pudo preparar la app instalable');
 writeFileSync(here('index.html'),
   '<!doctype html>\n<html lang="es">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n' +
   '<link rel="manifest" href="manifest.webmanifest">\n<meta name="theme-color" content="#0a0a0b">\n<link rel="icon" href="icon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="icon-192.png">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="black">\n<meta name="apple-mobile-web-app-title" content="Cierres">\n' +
